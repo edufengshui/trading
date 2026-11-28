@@ -131,6 +131,12 @@
         if (pty !== pc || !o.autoTY) { if (inPal(pc) && clP(pc)) { o.autoZF = true; o.autoZFlato = 'stelo'; }
           else if (PB[pc].indexOf(BR[i]) >= 0 && OPP[pc] && inPal(OPP[pc])) { o.autoZF = true; o.autoZFlato = 'ramo'; } }
         if (pty && pty !== pc && inPal(pty) && PB[pty].indexOf(BR[i]) >= 0) { o.completoTY = true; o.completoTYgenera = GEN[PEL[pty]] === PEL[pc]; }
+        // Edu 28/11/2026 (GBPUSD 27/11/2026, Gui Wei): "View in quanto Zhi Shi che clasha la HS, clash che si e' attivato proprio all'ora
+        // Gui". viewZS: la porta View e' lo Zhi Shi, il suo palazzo sta di fronte al palazzo dell'HS, e lo stelo dell'ora sta nel CIELO del palazzo
+        // di View (Gui sopra Ren in Dui; la terra e' fuori: Ren Wu 11-13 non ha mosso): l'ora accende il clash. Solo indicazione: non decide.
+        { var pv = null, qv; for (qv = 1; qv <= 9; qv++) if (qv !== 5 && (c.palaces[qv].doorName || c.palaces[qv].door) === 'View') pv = qv;
+          if (pv && c.palaces[pv].zhiShi && OPP[pv] && OPP[pv] === palDi(c, stemVisibile(c.pilastro)) && [c.palaces[pv].tiH, c.palaces[pv].ti2H].indexOf(stB) >= 0) { o.viewZS = true;
+            o.viewZSMotivo = stB + ' nel palazzo di View (Zhi Shi), di fronte all\'HS: l\'ora accende il clash, segue'; } }
         // Edu 27/11/2026 (EURUSD 01/10/2026, Bing Chen): "Bing e' opposto a Delusion che contiene Chen (anche Assistant). Anche stelle e porte
         // contengono i rami. Si possono usare nell'interpretazione se rilevanti". Autoclash PORTATO: lo stelo dell'ora sta in un palazzo e il
         // ramo dell'ora e' contenuto nella porta o nella stella del palazzo di fronte. Segnato a parte (via 'porta' / 'stella'): "se rilevanti".
