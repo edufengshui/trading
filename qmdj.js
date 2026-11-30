@@ -1207,6 +1207,14 @@
       for (k = 0; k < voci.length; k++) if (voci[k].peso && voci[k].dir === trend && (/^ZFTY: il giorno controlla l'ora/.test(voci[k].t) || /il controllo tiene/.test(voci[k].t) || voci[k].k === 'DsHs conferma')) { voci[k].peso = 0; voci[k].t += ' — ma lo ZF non ha energia (' + nDebZ + ' indicazioni contro nel suo palazzo): non pesa'; }
     if (W.QMDJ_BIL_ZFDEB === 'relazione' && nDebZ >= (W.QMDJ_BIL_ZF_ENERGIA || 2) && zf && ty && GEN[PEL[zf]] === PEL[ty])   // prova di Claude, spenta
       for (k = 0; k < voci.length; k++) if (voci[k].peso && /^ZFTY: il giorno genera l'ora/.test(voci[k].t)) { voci[k].peso = 0; voci[k].t += ' — ma lo ZF non ha energia: non pesa'; }
+    // S83 (30/11/2026, Edu: "griglia di partenza: chi vince di piu' le prove libere..."; poi "occorrono delle modifiche concrete al
+    // software"). GRIGLIA DI PARTENZA DEL TREND: se negli ultimi 5 giorni di borsa dello stesso cross il trend e' rimasto lo stesso e il
+    // mercato lo ha seguito 5 volte su 5 (c.filaTrend >= 5, lo scrive chi chiama: qmdj_registro.js), il trend parte SFAVORITO: un voto
+    // per "non segue". Misura su giorni davvero consecutivi, tutti i giorni di tutti i cross (qmdj_lavoro/griglia_giorni_veri.js,
+    // prima del 2024 · dal 2024): dopo 5 su 5 il mercato segue 43,9% (198) · 37,9% (124), contro 49,5% · 49,4% di sempre. ATTENZIONE: nei
+    // 27 casi dal 17/10 al 27/11/2026 (fuori dai conti) ha seguito 20 volte, +47 pip in tutto: da contare in avanti (campo fila del registro). Il verso (contro il trend) viene
+    // dal conto, non da una carta letta da Edu; il peso 2 e' di Claude. QMDJ_BIL_FILA=false: spenta. QMDJ_BIL_FILA_PESO: il peso.
+    if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
     var dir = L > S ? 'LONG' : S > L ? 'SHORT' : null;
     return { voci: voci, long: L, short: S, dir: dir, segue: dir ? dir === trend : null };
