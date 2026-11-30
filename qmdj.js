@@ -1214,6 +1214,14 @@
     // prima del 2024 · dal 2024): dopo 5 su 5 il mercato segue 43,9% (198) · 37,9% (124), contro 49,5% · 49,4% di sempre. ATTENZIONE: nei
     // 27 casi dal 17/10 al 27/11/2026 (fuori dai conti) ha seguito 20 volte, +47 pip in tutto: da contare in avanti (campo fila del registro). Il verso (contro il trend) viene
     // dal conto, non da una carta letta da Edu; il peso 2 e' di Claude. QMDJ_BIL_FILA=false: spenta. QMDJ_BIL_FILA_PESO: il peso.
+    // S83 (30/11/2026, Edu): CONTATORE DEI PIP. "Lo ZF che e' l'indicatore del trend si deve rafforzare con l'incremento dei pip 'macinati'
+    // sul suo percorso... Facciamo contare i pip come una forza energetica che si aggiunge alla forza stagionale del palazzo dove sta lo ZF.
+    // Esempio: oggi in EURUSD lo ZF sta in Dui che e' debole pero' il numero di pip macinati verso lo short e' grande."
+    // c.pipZF = (pip col trend - pip contro) dall'ultimo periodo calmo, in escursioni giornaliere mediane (lo scrive qmdj_registro.js).
+    // Voce per "segue" quando c.pipZF >= QMDJ_BIL_PIP_MIN (2: soglia di Claude), peso 1. SPENTA (QMDJ_BIL_PIP=true la accende) finche'
+    // Edu non decide: nei sei anni (qmdj_lavoro/contatore_pip.js) piu' pip col trend = il mercato segue MENO (6-12: 47,2% · 41,1%; la voce
+    // costa alla bilancia circa 400 · 1.100 pip); dal 17/10 al 27/11/2026 invece segue 67% (60 giorni) e 64% (28) contro 45% a contatore fermo.
+    if (W.QMDJ_BIL_PIP === true && typeof c.pipZF === 'number' && c.pipZF >= (W.QMDJ_BIL_PIP_MIN || 2)) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (forza ' + c.pipZF + '): si rafforza -> segue', trend);
     if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
     var dir = L > S ? 'LONG' : S > L ? 'SHORT' : null;
