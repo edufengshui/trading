@@ -1218,11 +1218,14 @@
     // sul suo percorso... Facciamo contare i pip come una forza energetica che si aggiunge alla forza stagionale del palazzo dove sta lo ZF.
     // Esempio: oggi in EURUSD lo ZF sta in Dui che e' debole pero' il numero di pip macinati verso lo short e' grande."
     // c.pipZF = (pip col trend - pip contro) dall'ultimo periodo calmo, in escursioni giornaliere mediane (lo scrive qmdj_registro.js).
-    // Voce per "segue" quando c.pipZF >= QMDJ_BIL_PIP_MIN (2: soglia di Claude), peso 1. SPENTA (QMDJ_BIL_PIP=true la accende) finche'
-    // Edu non decide: nei sei anni (qmdj_lavoro/contatore_pip.js) piu' pip col trend = il mercato segue MENO (6-12: 47,2% · 41,1%; la voce
+    // ACCESA da Edu il 30/11/2026 ore 20:00 ("Accendi ma il contatore deve contare i pip macinati non il singolo trade come 1"):
+    // il peso della voce cresce coi pip: peso = forza / QMDJ_BIL_PIP_PASSO (2 escursioni = 1 punto, arrotondato in giu', minimo 1; la scala
+    // e' di Claude, Edu ha fissato solo che contano i pip). QMDJ_BIL_PIP=false la spegne. Con il contatore carico la voce "fila col trend"
+    // di Claude (che scommette contro) tace. Avviso dato a Edu prima dell'accensione: nei sei anni (qmdj_lavoro/contatore_pip.js) piu' pip col trend = il mercato segue MENO (6-12: 47,2% · 41,1%; la voce
     // costa alla bilancia circa 400 · 1.100 pip); dal 17/10 al 27/11/2026 invece segue 67% (60 giorni) e 64% (28) contro 45% a contatore fermo.
-    if (W.QMDJ_BIL_PIP === true && typeof c.pipZF === 'number' && c.pipZF >= (W.QMDJ_BIL_PIP_MIN || 2)) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (forza ' + c.pipZF + '): si rafforza -> segue', trend);
-    if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
+    var pipOn = W.QMDJ_BIL_PIP !== false && typeof c.pipZF === 'number' && c.pipZF >= (W.QMDJ_BIL_PIP_MIN || 2);
+    if (pipOn) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + '): si rafforza -> segue', trend, Math.max(1, Math.floor(c.pipZF / (W.QMDJ_BIL_PIP_PASSO || 2))));
+    if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5 && !pipOn) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
     var dir = L > S ? 'LONG' : S > L ? 'SHORT' : null;
     return { voci: voci, long: L, short: S, dir: dir, segue: dir ? dir === trend : null };
