@@ -148,6 +148,15 @@
           if (vT) { o.autoTY = true; o.autoTYlato = 'portato'; o.autoTYvia = vT; o.autoTYgenera = GEN[PEL[pty]] === PEL[pc]; } }
         if (!o.autoZF && OPP[pc]) { var vZ = inPal(pc) ? portato(OPP[pc]) : (inPal(OPP[pc]) ? portato(pc) : null);
           if (vZ) { o.autoZF = true; o.autoZFlato = 'portato'; o.autoZFvia = vZ; } }
+        // Edu 30/11/2026 (USDJPY 30/07/2026, Xin Wei, 362 pip contro il trend; la carta diceva gia' non segue): "nell'ora Xin Wei, Xin
+        // trasportato dal ramo Wei su Kun clasha Wu e l'intero palazzo 'cede' ancor di piu' a favore del TY". Lo stelo dell'ora e' TRASPORTATO
+        // dal ramo dell'ora nel palazzo di quel ramo e li' agisce sugli steli del palazzo. Il clash fra steli e' quello dei Sei Emblemi
+        // (confermato da Edu il 30/11): ogni stelo porta il ramo del suo Jia (YIR), coppie Wu-Xin, Ji-Ren, Geng-Gui.
+        // portatoZF: il ramo dell'ora e' un ramo del palazzo dello ZF e lo stelo dell'ora clasha lo stelo dello ZF nel cielo: lo ZF cede,
+        // a favore del TY. Si AGGIUNGE a cio' che la carta dice gia'. Solo indicazione: non decide niente.
+        { var zsP = c.palaces[pc].tiH;
+          if (PB[pc].indexOf(BR[i]) >= 0 && YIR[stB] && YIR[zsP] && clash(YIR[stB], YIR[zsP])) { o.portatoZF = true;
+            o.portatoZFMotivo = stB + ' portato da ' + BR[i] + ' nel palazzo dello ZF clasha ' + zsP + ': lo ZF cede a favore del TY'; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
