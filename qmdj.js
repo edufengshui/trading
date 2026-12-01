@@ -409,7 +409,10 @@
     // Commander nel palazzo opposto a chi vince: e' contro di lui, l'esito si ribalta (Edu 24/10, USDJPY 01/05/2024)
     function finale(v) {
       var OPP = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 }, cm = trovaC(), vinc = v ? a : b;
-      if (cm && OPP[cm] === vinc) { v = !v; r.motivo += ' · Commander opposto al vincitore: ribaltato'; }
+      // S85 (Edu 01/12/2026, "Si", su EURUSD 01/12/2026): la regola resta SOLO nel DsHs, dove il Commander e' un terzo fra DS e HS. Nello ZFTY
+      // il Commander e' lo ZF stesso, uno dei due contendenti: con ZF e TY opposti ribalterebbe sempre a favore dello ZF. L'estensione allo
+      // ZFTY era di Claude. QMDJ_CMD_OPP_ZFTY=true la riaccende.
+      if (cm && OPP[cm] === vinc && !(c._sis === 'zfty' && W.QMDJ_CMD_OPP_ZFTY !== true)) { v = !v; r.motivo += ' · Commander opposto al vincitore: ribaltato'; }
       r.segue = v; return r;
     }
   }
