@@ -1217,7 +1217,8 @@
     // S83 (30/11/2026, Edu): CONTATORE DEI PIP. "Lo ZF che e' l'indicatore del trend si deve rafforzare con l'incremento dei pip 'macinati'
     // sul suo percorso... Facciamo contare i pip come una forza energetica che si aggiunge alla forza stagionale del palazzo dove sta lo ZF.
     // Esempio: oggi in EURUSD lo ZF sta in Dui che e' debole pero' il numero di pip macinati verso lo short e' grande."
-    // c.pipZF = (pip col trend - pip contro) dall'ultimo periodo calmo, in escursioni giornaliere mediane (lo scrive qmdj_registro.js).
+    // c.pipZF = (pip col trend - pip contro) in escursioni giornaliere mediane (lo scrive qmdj_registro.js); da S84 (01/12/2026) contati
+    // dalla NASCITA del trend e azzerati solo quando il trend gira (prima: dall'ultimo periodo calmo).
     // ACCESA da Edu il 30/11/2026 ore 20:00 ("Accendi ma il contatore deve contare i pip macinati non il singolo trade come 1"):
     // il peso della voce cresce coi pip: peso = forza / QMDJ_BIL_PIP_PASSO (2 escursioni = 1 punto, arrotondato in giu', minimo 1; la scala
     // e' di Claude, Edu ha fissato solo che contano i pip). QMDJ_BIL_PIP=false la spegne. Con il contatore carico la voce "fila col trend"
@@ -1226,6 +1227,10 @@
     var pipOn = W.QMDJ_BIL_PIP !== false && typeof c.pipZF === 'number' && c.pipZF >= (W.QMDJ_BIL_PIP_MIN || 2);
     if (pipOn) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + '): si rafforza -> segue', trend, Math.max(1, Math.floor(c.pipZF / (W.QMDJ_BIL_PIP_PASSO || 2))));
     if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5 && !pipOn) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
+    // S84 (01/12/2026, Edu "Ok"): accanto al trend EMA si scrive il TRATTO, cioe' il trend misurato dalla sua nascita (c.trattoTesto, lo
+    // scrive qmdj_registro.js dal contatore dei pip). Solo indicazione, senza voto: dove EMA e tratto sono in disaccordo si conta in avanti
+    // chi ha ragione (nei sei anni, in disaccordo netto, il mercato ha seguito l'EMA 53% · 53%: qmdj_lavoro/contatore_nascita_conto.js).
+    if (c.trattoTesto) voci.push({ k: 'tratto', t: c.trattoTesto, dir: null, peso: 0 });
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
     var dir = L > S ? 'LONG' : S > L ? 'SHORT' : null;
     return { voci: voci, long: L, short: S, dir: dir, segue: dir ? dir === trend : null };
