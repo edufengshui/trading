@@ -191,6 +191,16 @@
         // prova di Claude (non dettata): la stessa ora quando nel palazzo del TY stanno anche DS e HS (come nella carta del 15/10).
         if (o.attivaCmdGeneraTY) { var dT2 = c.palaces[pty], inT = function (st) { return [dT2.tiH, dT2.ti2H].indexOf(st) >= 0; };
           if (inT(stemVisibile(c.giorno)) && inT(stemVisibile(c.pilastro))) o.attivaCmdGeneraTYdshs = true; }
+        // Edu 01/12/2026 (EURJPY 15/10/2026, trend SHORT, 40 contro; Xin Chou 01-03 GMT 41 pip contro il trend; ZF in Qian con Ren sopra Ding,
+        // TY in Kun): "Vedo il commander impegnato in una combinazione nel suo stesso palazzo, Xin Chou attiva il palazzo contrario Kun".
+        // cmdLegatoAttivaTY: lo stelo del Commander nel cielo del suo palazzo si combina (五合) con uno stelo del di pan dello stesso palazzo,
+        // e il ramo dell'ora clasha un ramo del palazzo del TY (lo attiva). Solo indicazione: non decide niente.
+        { var dL = c.palaces[pc], WUHE = { '甲': '己', '己': '甲', '乙': '庚', '庚': '乙', '丙': '辛', '辛': '丙', '丁': '壬', '壬': '丁', '戊': '癸', '癸': '戊' };
+          var socioL = WUHE[dL.tiH];
+          if (pty && pty !== pc && socioL && [dL.diH, dL.di2H].indexOf(socioL) >= 0 && PB[pty].split('').some(function (y) { return clash(y, BR[i]); })) {
+            o.cmdLegatoAttivaTY = true; o.cmdLegatoAttivaTYMotivo = 'il Commander ' + dL.tiH + ' e\' legato a ' + socioL + ' nel suo palazzo; ' + BR[i] + ' clasha il palazzo del TY e lo attiva: non segue';
+            // PROVA DI CLAUDE (non dettata): lo stelo dell'ora e' nel cielo di un palazzo (attivo) e non e' lo stelo del Commander legato.
+            if (stB !== dL.tiH && [1,2,3,4,6,7,8,9].some(function (q) { var d = c.palaces[q]; return [d.tiH, d.ti2H].indexOf(stB) >= 0; })) o.cmdLegatoAttivaTYattivo = true; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
