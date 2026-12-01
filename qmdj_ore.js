@@ -21,6 +21,7 @@
   var DOORHOME = { Rest: 1, Birth: 8, Injury: 3, Delusion: 4, View: 9, Death: 2, Shocking: 7, Open: 6 };
   var STARHOME = { Grass: 1, Rice: 2, Aggressor: 3, Assistant: 4, Heart: 6, Pillar: 7, Official: 8, Hero: 9 };
   var YIR = { '戊': '子', '己': '戌', '庚': '申', '辛': '午', '壬': '辰', '癸': '寅' };   // il 六仪 contiene il ramo
+  var LIUHE = { '子': '丑', '丑': '子', '寅': '亥', '亥': '寅', '卯': '戌', '戌': '卯', '辰': '酉', '酉': '辰', '巳': '申', '申': '巳', '午': '未', '未': '午' };   // 六合
   var XUN = { '子': '戊', '戌': '己', '申': '庚', '午': '辛', '辰': '壬', '寅': '癸' };   // 甲 si nasconde sotto il 六仪 del suo 旬
 
   function hourGZ(dayStem, hb) { return ST[(HOUR_STEM_START[dayStem] + BR.indexOf(hb)) % 10] + hb; }
@@ -141,8 +142,13 @@
         // contengono i rami. Si possono usare nell'interpretazione se rilevanti". Autoclash PORTATO: lo stelo dell'ora sta in un palazzo e il
         // ramo dell'ora e' contenuto nella porta o nella stella del palazzo di fronte. Segnato a parte (via 'porta' / 'stella'): "se rilevanti".
         var portato = function (q) { var d = c.palaces[q], v = [];
-          if ((PB[DOORHOME[d.doorName || d.door]] || '').indexOf(BR[i]) >= 0) v.push('porta ' + (d.doorName || d.door));
-          if ((PB[STARHOME[d.star]] || '').indexOf(BR[i]) >= 0) v.push('stella ' + d.star);
+          var rPo = PB[DOORHOME[d.doorName || d.door]] || '', rSt = PB[STARHOME[d.star]] || '', socio = LIUHE[BR[i]];
+          // Edu 01/12/2026 (EURJPY 22/09/2026, Wu Chen): "Non c'e' effetto di TY perche' Chen li' combinerebbe con You dentro Shocking".
+          // Il ramo dell'ora portato da una stella (o da una porta) NON agisce se nello stesso palazzo la porta (o la stella) contiene il
+          // ramo che si combina con lui (六合): resta legato. QMDJ_ORE_COMBINA=false spegne.
+          var lega = W.QMDJ_ORE_COMBINA !== false;
+          if (rPo.indexOf(BR[i]) >= 0 && !(lega && rSt.indexOf(socio) >= 0)) v.push('porta ' + (d.doorName || d.door));
+          if (rSt.indexOf(BR[i]) >= 0 && !(lega && rPo.indexOf(socio) >= 0)) v.push('stella ' + d.star);
           return v.length ? v.join(' e ') : null; };
         if (pty && pty !== pc && !o.autoTY && OPP[pty]) { var vT = inPal(pty) ? portato(OPP[pty]) : (inPal(OPP[pty]) ? portato(pty) : null);
           if (vT) { o.autoTY = true; o.autoTYlato = 'portato'; o.autoTYvia = vT; o.autoTYgenera = GEN[PEL[pty]] === PEL[pc]; } }
@@ -157,6 +163,13 @@
         { var zsP = c.palaces[pc].tiH;
           if (PB[pc].indexOf(BR[i]) >= 0 && YIR[stB] && YIR[zsP] && clash(YIR[stB], YIR[zsP])) { o.portatoZF = true;
             o.portatoZFMotivo = stB + ' portato da ' + BR[i] + ' nel palazzo dello ZF clasha ' + zsP + ': lo ZF cede a favore del TY'; } }
+        // Edu 01/12/2026 (EURJPY 22/09/2026, trend LONG, 23 contro; Wu Chen 07-09 GMT 65 pip contro il trend; ZF in Xun con Ji = Jia Xu,
+        // vuoti del giorno Chen Si, mese You): "Wu Chen elimina il Commander Ji (Xu) di un palazzo senza forza, vuoto e untimely".
+        // eliminaCmd: il ramo dell'ora e' un ramo del palazzo dello ZF e clasha il ramo portato dallo stelo del Commander (六仪), e il
+        // palazzo dello ZF e' vuoto coi vuoti del GIORNO e untimely nel mese. Solo indicazione: non decide niente.
+        { var zsE = c.palaces[pc].tiH, vg = vuotiDi(c.giorno);
+          if (PB[pc].indexOf(BR[i]) >= 0 && YIR[zsE] && clash(BR[i], YIR[zsE]) && untimely(c, pc) && PB[pc].split('').some(function (y) { return vg.indexOf(y) >= 0; })) {
+            o.eliminaCmd = true; o.eliminaCmdMotivo = BR[i] + ' clasha ' + YIR[zsE] + ' del Commander ' + zsE + ' nel palazzo dello ZF, vuoto e untimely: elimina il Commander, non segue'; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
