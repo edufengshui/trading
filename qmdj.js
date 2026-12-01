@@ -1240,8 +1240,21 @@
     // S84 (01/12/2026, Edu "Ok"): accanto al trend EMA si scrive il TRATTO, cioe' il trend misurato dalla sua nascita (c.trattoTesto, lo
     // scrive qmdj_registro.js dal contatore dei pip). Solo indicazione, senza voto: dove EMA e tratto sono in disaccordo si conta in avanti
     // chi ha ragione (nei sei anni, in disaccordo netto, il mercato ha seguito l'EMA 53% · 53%: qmdj_lavoro/contatore_nascita_conto.js).
+    // S85 (Edu 01/12/2026, EURUSD 01/12/2026, chiuso da lui a mano perche' andava contro il trend): "Le carte fan yin sono le migliori candidate
+    // per segnalare un trend reversal"; "Fan Yin e' solo una parte, qui il TY e' anche con un palazzo vibrante con View che clasha lo ZF";
+    // "Certo, non segue, non parita'. Con fan yin non c'e' mai parita' sopratutto quando chi gioca contro il trend ha indicatori forti (View di
+    // per se' rappresenta l'INDICE) su palazzo vibrante".
+    // 1) POSSIBILE GIRO: carta fan yin + la porta View nel palazzo del TY, di fronte allo ZF + palazzo del TY vibrante -> non segue, 3 punti
+    //    (peso proposto da Claude, Edu "Certo"; "vibrante" letto da Claude come: elemento del mese o generato dal mese). QMDJ_BIL_GIRO=false spegne.
+    // 2) Nella carta fan yin la parita' non esiste: a conti pari non segue (QMDJ_BIL_FY_PARI=false spegne).
+    //    Conto sui sei anni (qmdj_lavoro/fanyin_giro.js): fan yin + View col TY di fronte allo ZF: segue 47% (36) · 34% (29); le tre insieme 18 carte, 44% · 44%.
+    var fyOn = fanYinTotale(c) || (fyS && !fySup);
+    if (fyOn && W.QMDJ_BIL_GIRO !== false && zfB && tyB && OPf[zfB] === tyB) { var vwG = null;
+      for (k = 1; k <= 9; k++) if (k !== 5 && (c.palaces[k].doorName || c.palaces[k].door) === 'View') vwG = k;
+      if (vwG === tyB && tempo(PEL[tyB], BEL[c.mese[1]]) >= 3) metti('possibile giro', 'possibile giro: carta fan yin, View (l\'indice) col TY di fronte allo ZF, in un palazzo vibrante -> non segue', opp, 3); }
     if (c.trattoTesto) voci.push({ k: 'tratto', t: c.trattoTesto, dir: null, peso: 0 });
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
+    if (L === S && fyOn && W.QMDJ_BIL_FY_PARI !== false) { metti('fan yin senza parita', 'carta fan yin a conti pari: il tavolo e\' ribaltato, la parita\' non esiste -> non segue', opp, 1); if (opp === 'LONG') L += 1; else S += 1; }
     var dir = L > S ? 'LONG' : S > L ? 'SHORT' : null;
     return { voci: voci, long: L, short: S, dir: dir, segue: dir ? dir === trend : null };
   }
