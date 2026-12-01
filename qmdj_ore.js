@@ -175,6 +175,15 @@
         { var zsE = c.palaces[pc].tiH, vg = vuotiDi(c.giorno);
           if (PB[pc].indexOf(BR[i]) >= 0 && YIR[zsE] && clash(BR[i], YIR[zsE]) && untimely(c, pc) && palVuoto(c, pc, vg)) {
             o.eliminaCmd = true; o.eliminaCmdMotivo = BR[i] + ' clasha ' + YIR[zsE] + ' del Commander ' + zsE + ' nel palazzo dello ZF, vuoto e untimely: elimina il Commander, non segue'; } }
+        // Edu 01/12/2026 (EURUSD 15/10/2026, trend SHORT, 24 contro; Xin Chou 01-03 GMT 46 pip contro il trend; ZF in Gen con Xin, TY in
+        // Dui col DS e l'HS): "Quindi Xin Chou attiva il commander che genera il TY". attivaCmdGeneraTY: lo stelo dell'ora e' lo stelo
+        // del Commander nel cielo del palazzo dello ZF, il ramo dell'ora e' un ramo di quel palazzo, e lo ZF genera il TY: l'ora accende
+        // il Commander, che versa nel TY (non segue). Solo indicazione: non decide niente.
+        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty]) { o.attivaCmdGeneraTY = true;
+          o.attivaCmdGeneraTYMotivo = stB + BR[i] + ' attiva il Commander nel suo palazzo, e lo ZF genera il TY: non segue'; }
+        // prova di Claude (non dettata): la stessa ora quando nel palazzo del TY stanno anche DS e HS (come nella carta del 15/10).
+        if (o.attivaCmdGeneraTY) { var dT2 = c.palaces[pty], inT = function (st) { return [dT2.tiH, dT2.ti2H].indexOf(st) >= 0; };
+          if (inT(stemVisibile(c.giorno)) && inT(stemVisibile(c.pilastro))) o.attivaCmdGeneraTYdshs = true; }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
