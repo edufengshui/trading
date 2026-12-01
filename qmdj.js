@@ -1224,8 +1224,10 @@
     // e' di Claude, Edu ha fissato solo che contano i pip). QMDJ_BIL_PIP=false la spegne. Con il contatore carico la voce "fila col trend"
     // di Claude (che scommette contro) tace. Avviso dato a Edu prima dell'accensione: nei sei anni (qmdj_lavoro/contatore_pip.js) piu' pip col trend = il mercato segue MENO (6-12: 47,2% · 41,1%; la voce
     // costa alla bilancia circa 400 · 1.100 pip); dal 17/10 al 27/11/2026 invece segue 67% (60 giorni) e 64% (28) contro 45% a contatore fermo.
+    // TETTO a 3 punti (Edu 01/12/2026, S85: "Ok tetto a tre punti"): la voce non pesa mai piu' di QMDJ_BIL_PIP_TETTO, cosi' oltre forza 12
+    // la carta puo' ancora dire "non segue" (senza tetto a forza 12 valeva 6 punti e decideva sempre il contatore).
     var pipOn = W.QMDJ_BIL_PIP !== false && typeof c.pipZF === 'number' && c.pipZF >= (W.QMDJ_BIL_PIP_MIN || 2);
-    if (pipOn) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + '): si rafforza -> segue', trend, Math.max(1, Math.floor(c.pipZF / (W.QMDJ_BIL_PIP_PASSO || 2))));
+    if (pipOn) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + '): si rafforza -> segue', trend, Math.min(W.QMDJ_BIL_PIP_TETTO || 3, Math.max(1, Math.floor(c.pipZF / (W.QMDJ_BIL_PIP_PASSO || 2)))));
     if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5 && !pipOn) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
     // S84 (01/12/2026, Edu "Ok"): accanto al trend EMA si scrive il TRATTO, cioe' il trend misurato dalla sua nascita (c.trattoTesto, lo
     // scrive qmdj_registro.js dal contatore dei pip). Solo indicazione, senza voto: dove EMA e tratto sono in disaccordo si conta in avanti
