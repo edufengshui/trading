@@ -1293,6 +1293,8 @@ function eaMotivoNo(e, data) {
   if (SEGNALI_EA && SEGNALI_EA.data === data) {
     var sl = (SEGNALI_EA.saltati || []).filter(function (x) { return x.cross === e.cross && x.dir === e.signal; })[0];
     if (sl) return sl.motivo || 'saltato';
+    // S84 (01/12/2026, Edu: "Oltre forza 12 interviene e decide il qimen"): dove il qimen ha deciso al posto di Lio, il trade di Lio non parte.
+    if ((SEGNALI_EA.trades || []).some(function (x) { return x.cross === e.cross && x.origine === 'qimen-forza' && x.dir !== e.signal; })) return 'trend molto forte: decide il qimen';
     if ((SEGNALI_EA.trades || []).some(function (x) { return x.cross === e.cross; })) return null;
   }
   var fl = e.liForza || 'forte', ct = (e.trend === 'LONG' || e.trend === 'SHORT') ? (e.trend === e.signal ? 'con' : 'contro') : null;
@@ -1388,6 +1390,14 @@ function renderReportTreSistemi() {
   // S80 (28/11/2026, Edu: "Vale la pena usare il qimen quando Lio tace, fallo"): dove Lio e' fermo si mostra il verdetto del qimen
   // (bilancia), scritto dalla raccolta notturna in segnali.json (campo qimen_lio_fermo). Non va su MetaTrader: si lancia a mano.
   var qimenFermi = (SEGNALI_EA && SEGNALI_EA.data === forexData.date && SEGNALI_EA.qimen_lio_fermo) || [];
+  // S84 (01/12/2026): i trade dove il qimen ha deciso AL POSTO di Lio (trend molto forte sul cross, o piu' trade contro una valuta forte).
+  var qimenDecide = (SEGNALI_EA && SEGNALI_EA.data === forexData.date && SEGNALI_EA.qimen_decide) || [];
+  var righeQD = qimenDecide.map(function (q) {
+    return '<div class="repline" data-cross="' + q.cross + '" style="' + css.row + ';cursor:pointer">' +
+      '<span style="' + css.name + '">' + q.cross + '</span>' + badge(q.dir) +
+      '<span style="font-size:12px;opacity:.9">' + (q.segue == null ? '' : (q.segue ? 'segue il trend' : 'non segue il trend') + ' · ') + 'Lio diceva ' + q.lio + '</span>' +
+      '<span style="' + css.note + '"></span></div>';
+  }).join('');
   var righeQF = qimenFermi.map(function (q) {
     return '<div class="repline" data-cross="' + q.cross + '" style="' + css.row + ';cursor:pointer">' +
       '<span style="' + css.name + '">' + q.cross + '</span>' + badge(q.dir) +
@@ -1430,6 +1440,8 @@ function renderReportTreSistemi() {
       '</div>' +
       (saltatiEA.length ? '<div style="' + css.sect + ';background:rgba(227,179,65,.05);border-top:1px solid rgba(255,255,255,.10)">' +
         '<div style="font-size:12px;letter-spacing:1px;opacity:.65;margin-bottom:4px">NON SI TRADANO · saltati anche su MetaTrader</div>' + righeSalt + '</div>' : '') +
+      (qimenDecide.length ? '<div style="' + css.sect + ';background:rgba(88,166,255,.06);border-top:1px solid rgba(255,255,255,.10)">' +
+        '<div style="font-size:12px;letter-spacing:1px;opacity:.65;margin-bottom:4px">TREND MOLTO FORTE · decide il qimen (entra su MetaTrader a 0,01)</div>' + righeQD + '</div>' : '') +
       (qimenFermi.length ? '<div style="' + css.sect + ';background:rgba(88,166,255,.06);border-top:1px solid rgba(255,255,255,.10)">' +
         '<div style="font-size:12px;letter-spacing:1px;opacity:.65;margin-bottom:4px">' + (SEGNALI_EA.qimen_all_ea ? 'LIO FERMO · decide il qimen (entra su MetaTrader a 0,01)' : 'LIO FERMO · il qimen dice (a mano, non va su MetaTrader)') + '</div>' + righeQF + '</div>' : '') +
       (inCantina.length ? '<div style="' + css.sect + ';background:rgba(63,185,80,.05);border-top:1px solid rgba(255,255,255,.10)">' +
