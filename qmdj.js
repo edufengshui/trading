@@ -1253,6 +1253,17 @@
       for (k = 1; k <= 9; k++) if (k !== 5 && (c.palaces[k].doorName || c.palaces[k].door) === 'View') vwG = k;
       if (vwG === tyB && tempo(PEL[tyB], BEL[c.mese[1]]) >= 3) metti('possibile giro', 'possibile giro: carta fan yin, View (l\'indice) col TY di fronte allo ZF, in un palazzo vibrante -> non segue', opp, 3); }
     if (c.trattoTesto) voci.push({ k: 'tratto', t: c.trattoTesto, dir: null, peso: 0 });
+    // S86 (01/12/2026): SUPPORTI E RESISTENZE SUL PREZZO. Edu: "Dobbiamo inserire anche strumento dei trader professionisti. Il piu' semplice
+    // sono Supporto e Resistenza che puoi farli calcolare dal software... se in passato l'indice ha rimbalzato verso l'alto quando ha toccato
+    // quel prezzo significa che il pavimento e' forte e occorrera' che l'indice accumuli forza maggiore per romperlo". Li calcola
+    // supporti_resistenze.js (fasce a larghezza fissa di mezza escursione, forza = rimbalzi per grandezza e per eta') e qmdj_registro.js
+    // scrive c.srTesto (supporto sotto e resistenza sopra entro una giornata) e c.srOstacolo (il livello che il trend ha DAVANTI).
+    // PER ORA SOLO SCRITTA, SENZA VOTO: nei sei anni (qmdj_lavoro/sr_conto.js, sr_uscita.js, sr_giro.js, sr_giro_tratti.js) col livello forte
+    // davanti il mercato segue il trend 53% · 52% (senza livello 49% · 50%), il tratto non gira di piu' (14% · 13% contro 18% · 19%) e uscire
+    // al livello dimezza i pip di Lio. QMDJ_BIL_SR_PESO (0) da' il voto "non segue" quando l'ostacolo ha forza >= QMDJ_BIL_SR_FORZA (3).
+    if (c.srTesto) { var srO = c.srOstacolo, srP = W.QMDJ_BIL_SR_PESO || 0, srForte = srO && srO.forza >= (W.QMDJ_BIL_SR_FORZA || 3);
+      var srT = 'supporti e resistenze: ' + c.srTesto + (srO ? ' — il trend ' + trend + ' ha davanti ' + (trend === 'SHORT' ? 'il supporto' : 'la resistenza') + (srForte ? ' (forte)' : ' (debole)') : ' — il trend ' + trend + ' non ha livelli davanti entro una giornata');
+      if (srForte && srP > 0) metti('supporto resistenza', srT + ' -> non segue', opp, srP); else voci.push({ k: 'supporto resistenza', t: srT, dir: null, peso: 0 }); }
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
     if (L === S && fyOn && W.QMDJ_BIL_FY_PARI !== false) { metti('fan yin senza parita', 'carta fan yin a conti pari: il tavolo e\' ribaltato, la parita\' non esiste -> non segue', opp, 1); if (opp === 'LONG') L += 1; else S += 1; }
     var dir = L > S ? 'LONG' : S > L ? 'SHORT' : null;
