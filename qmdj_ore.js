@@ -79,7 +79,12 @@
   var BEL = { '子': 'acqua', '亥': 'acqua', '寅': 'legno', '卯': 'legno', '巳': 'fuoco', '午': 'fuoco', '申': 'metallo', '酉': 'metallo', '辰': 'terra', '戌': 'terra', '丑': 'terra', '未': 'terra' };
   var CTL = { legno: 'terra', terra: 'acqua', acqua: 'fuoco', fuoco: 'metallo', metallo: 'legno' };
   function untimely(c, p) { var me = BEL[c.mese[1]], pe = PEL[p]; return CTL[me] === pe || CTL[pe] === me; }
-  function vuotoP(c, p) { var v = vuotiDi(c.pilastro); return PB[p].split('').some(function (b) { return v.indexOf(b) >= 0; }); }
+  // Edu 01/12/2026: non esiste "vuoto a meta'". Palazzo a due rami con un solo ramo vuoto: e' vuoto (tutto) solo se lo stelo del di pan
+  // ha la polarita' (yin/yang) del ramo vuoto. QMDJ_ORE_VUOTO_DIPAN=false rimette "basta un ramo".
+  function palVuoto(c, p, v) { var d = PB[p].split('').filter(function (b) { return v.indexOf(b) >= 0; });
+    if (!d.length) return false; if (d.length === PB[p].length || W.QMDJ_ORE_VUOTO_DIPAN === false) return true;
+    return ('甲丙戊庚壬'.indexOf(c.palaces[p].diH) >= 0) === ('子寅辰午申戌'.indexOf(d[0]) >= 0); }
+  function vuotoP(c, p) { return palVuoto(c, p, vuotiDi(c.pilastro)); }
   // ore(carta, segue): segue = verdetto della carta (true / false / null) dai metodi QMDJ.
   // Edu 29/10/2026 (USDJPY 10/09, AUDUSD 10/09): "l'ora del Commander crea il movimento; la direzione la da' la carta:
   // se la carta non segue, quando arriva la sua ora si attiva il NON SEGUIRE" (era GBPUSD 14/10, prima vista come eccezione).
@@ -168,7 +173,7 @@
         // eliminaCmd: il ramo dell'ora e' un ramo del palazzo dello ZF e clasha il ramo portato dallo stelo del Commander (六仪), e il
         // palazzo dello ZF e' vuoto coi vuoti del GIORNO e untimely nel mese. Solo indicazione: non decide niente.
         { var zsE = c.palaces[pc].tiH, vg = vuotiDi(c.giorno);
-          if (PB[pc].indexOf(BR[i]) >= 0 && YIR[zsE] && clash(BR[i], YIR[zsE]) && untimely(c, pc) && PB[pc].split('').some(function (y) { return vg.indexOf(y) >= 0; })) {
+          if (PB[pc].indexOf(BR[i]) >= 0 && YIR[zsE] && clash(BR[i], YIR[zsE]) && untimely(c, pc) && palVuoto(c, pc, vg)) {
             o.eliminaCmd = true; o.eliminaCmdMotivo = BR[i] + ' clasha ' + YIR[zsE] + ' del Commander ' + zsE + ' nel palazzo dello ZF, vuoto e untimely: elimina il Commander, non segue'; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }

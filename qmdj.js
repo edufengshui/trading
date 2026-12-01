@@ -1128,7 +1128,13 @@
     if (zf) { var vg = vuotiDi(c.giorno), br = PBR[zf], toc = 0; for (k = 0; k < br.length; k++) if (vg.indexOf(br[k]) >= 0) toc++;
       var pieno = br.indexOf(c.mese[1]) >= 0;
       if (toc && toc === br.length && !pieno) metti('ZF vuoto del giorno', 'ZF in ' + NOMEP[zf] + ' tutto vuoto coi vuoti del giorno -> non segue', opp);
-      else if (toc && !pieno) metti('ZF toccato dai vuoti del giorno', 'ZF in ' + NOMEP[zf] + ' toccato dai vuoti del giorno -> non segue', opp); }
+      // Edu 01/12/2026 (EURUSD 15/10/2026, ZF in Gen, vuoti del giorno Zi Chou, Ren nel di pan): "non esiste 'vuoto a meta'' nel qimen.
+      // Quando un palazzo ha due rami di cui uno e' vuoto e l'altro no, per sapere se l'intero palazzo e' vuoto o no si vede lo stelo nel
+      // dipan. Se corrisponde come Yin e yang al ramo vuoto allora l'intero palazzo e' vuoto". Era gia' cosi' in vuoto() (vuoti dell'ora);
+      // qui la voce "toccato" lo ignorava. QMDJ_BIL_VUOTO_DIPAN=false rimette la voce vecchia.
+      else if (toc && !pieno) { var rv = ''; for (k = 0; k < br.length; k++) if (vg.indexOf(br[k]) >= 0) rv = br[k];
+        if (W.QMDJ_BIL_VUOTO_DIPAN === false) metti('ZF toccato dai vuoti del giorno', 'ZF in ' + NOMEP[zf] + ' toccato dai vuoti del giorno -> non segue', opp);
+        else if (('甲丙戊庚壬'.indexOf(c.palaces[zf].diH) >= 0) === ('子寅辰午申戌'.indexOf(rv) >= 0)) metti('ZF vuoto del giorno', 'ZF in ' + NOMEP[zf] + ' vuoto coi vuoti del giorno (lo stelo del di pan ha la polarita\' del ramo vuoto) -> non segue', opp); } }
     var ds = palOf(c, stemOf(c.giorno));
     // Fan yin. Edu 25/11/2026 (EURJPY 06/11/2026): il fan yin di sole stelle e steli "non e' uguale al fan yin totale" -> pesa meno.
     // Pesi scelti da Claude, da provare: totale (anche le porte) 3 (carta 11, AUDUSD 29/10/2026: Edu "E' un fan yin totale", decide
