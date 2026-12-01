@@ -181,6 +181,13 @@
         // il Commander, che versa nel TY (non segue). Solo indicazione: non decide niente.
         if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty]) { o.attivaCmdGeneraTY = true;
           o.attivaCmdGeneraTYMotivo = stB + BR[i] + ' attiva il Commander nel suo palazzo, e lo ZF genera il TY: non segue'; }
+        // Edu 01/12/2026 (stessa carta, ora dopo, Ren Yin 03-05 GMT 24 pip CON il trend; Ren nel di pan di Gen sotto lo ZF, Yin ramo di Gen):
+        // "Xin e' lo stelo del Tien Pan quindi e' attivo. Ren Yin invece e' passivo tiene a se' e richiama". richiamaCmd: lo stelo dell'ora
+        // sta nel DI PAN del palazzo dello ZF (non nel cielo), il ramo dell'ora e' un ramo di quel palazzo, e lo ZF genera il TY: il palazzo
+        // tiene a se' e richiama (torna col trend). Solo indicazione: non decide niente.
+        { var dZ = c.palaces[pc];
+          if (pty && pty !== pc && [dZ.diH, dZ.di2H].indexOf(stB) >= 0 && [dZ.tiH, dZ.ti2H].indexOf(stB) < 0 && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty]) { o.richiamaCmd = true;
+            o.richiamaCmdMotivo = stB + BR[i] + ': stelo nel di pan del palazzo dello ZF (passivo), tiene a se\' e richiama: segue'; } }
         // prova di Claude (non dettata): la stessa ora quando nel palazzo del TY stanno anche DS e HS (come nella carta del 15/10).
         if (o.attivaCmdGeneraTY) { var dT2 = c.palaces[pty], inT = function (st) { return [dT2.tiH, dT2.ti2H].indexOf(st) >= 0; };
           if (inT(stemVisibile(c.giorno)) && inT(stemVisibile(c.pilastro))) o.attivaCmdGeneraTYdshs = true; }
