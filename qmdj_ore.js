@@ -252,12 +252,17 @@
           o.stimolaZF = true; o.stimolaZFMotivo = stB + BR[i] + ' completa di fronte allo ZF, che il TY genera: lo stimola, segue'; }
         // Edu 02/12/2026 (USDJPY 24/09/2026, trend LONG, 54 con; ZF in Li, TY Hero in Qian, View in Kun che fa da ponte Li -> Kun -> Qian; Xin Mao
         // 05-07 GMT 56 pip con il trend): "Xin Mao hour punished the View door bridge helping the TY". colpiscePonteTY: il palazzo P con la porta
-        // View fa da ponte (lo ZF genera P, P genera il TY) e il ramo dell'ora lo colpisce: il suo elemento controlla P (QMDJ_PONTE_COLPO='tutto' aggiunge
-        // clash e 刑 con un ramo di P: prova di Claude). Il ponte non aiuta piu' il TY: segue. colpiscePonteTYlargo = PROVA DI CLAUDE (non dettata): lo stesso con qualunque porta.
+        // View fa da ponte (lo ZF genera P, P genera il TY) e l'ora lo colpisce con un autoclash (vedi sotto). Il ponte non aiuta piu' il TY: segue. colpiscePonteTYlargo = PROVA DI CLAUDE (non dettata): lo stesso con qualunque porta.
         if (pty && pty !== pc) { var XGo = { '子':'卯','卯':'子','寅':'巳','巳':'申','申':'寅','丑':'戌','戌':'未','未':'丑','辰':'辰','午':'午','酉':'酉','亥':'亥' };
           for (var qB = 1; qB <= 9; qB++) { if (qB === 5 || qB === pc || qB === pty) continue;
             if (!(GEN[PEL[pc]] === PEL[qB] && GEN[PEL[qB]] === PEL[pty])) continue;
-            var colp = W.QMDJ_PONTE_COLPO === 'tutto' ? (CTL[BEL[BR[i]]] === PEL[qB] || PB[qB].split('').some(function (y) { return clash(y, BR[i]) || XGo[BR[i]] === y || XGo[y] === BR[i]; })) : CTL[BEL[BR[i]]] === PEL[qB];   // default: l'elemento del ramo controlla il ponte (Mao legno su Kun terra)
+            // Edu 02/12/2026, correzione: "No aspetta, Xin Mao si autoclasha. Xin sta in Gen e Aggressor (che contiene Mao) sta in Kun. L'autoclash
+            // rende il ponte di View inoperativo". Colpo = autoclash sull'asse del ponte: lo stelo dell'ora nel palazzo di fronte al ponte e il ramo
+            // dell'ora nel ponte (suo ramo, o portato dalla stella o dalla porta), o il contrario. QMDJ_PONTE_COLPO='elemento' = prima lettura di
+            // Claude (l'elemento del ramo controlla il ponte), spenta.
+            var ramiQ = function (q) { var d = c.palaces[q]; return (PB[q] || '') + (PB[STARHOME[d.star]] || '') + (PB[DOORHOME[d.doorName || d.door]] || ''); };
+            var stIn = function (q) { var d = c.palaces[q]; return [d.tiH, d.ti2H, d.diH, d.di2H].indexOf(stB) >= 0; };
+            var colp = W.QMDJ_PONTE_COLPO === 'elemento' ? CTL[BEL[BR[i]]] === PEL[qB] : !!(OPP[qB] && ((stIn(OPP[qB]) && ramiQ(qB).indexOf(BR[i]) >= 0) || (stIn(qB) && ramiQ(OPP[qB]).indexOf(BR[i]) >= 0)));
             if (!colp) continue; o.colpiscePonteTYlargo = true;
             var dBn = c.palaces[qB].doorName || c.palaces[qB].door;
             if (dBn === 'View') { o.colpiscePonteTY = true; o.colpiscePonteTYMotivo = BR[i] + ' colpisce il ponte View (' + qB + ') che aiuta il TY: segue'; } } }
