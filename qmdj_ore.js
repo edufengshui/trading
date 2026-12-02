@@ -344,6 +344,23 @@
             if (ramiG(qN).indexOf(BR[i]) >= 0 || [dN.tiH, dN.ti2H, dN.diH, dN.di2H].indexOf(stB) >= 0) { o.attivaNemicoZF = true; o.attivaNemicoZFMotivo = stB + BR[i] + ' attiva ' + qN + ', che col giorno controlla lo ZF: non segue'; }
             for (var qQ2 = 1; qQ2 <= 9; qQ2++) { if (qQ2 === 5 || qQ2 === qN || qQ2 === pc) continue;
               if (GEN[PEL[qN]] === PEL[qQ2] && GEN[PEL[qQ2]] === PEL[pc] && PB[qQ2].indexOf(BR[i]) >= 0) { o.ponteNemicoZF = true; o.ponteNemicoZFMotivo = BR[i] + ' potenzia ' + qQ2 + ', ponte fra ' + qN + ' e lo ZF: segue'; } } } }
+        // Edu 02/12/2026 (EURJPY 09/12/2025, trend LONG, 99 con; ZF in Kun, TY Rice in Zhen tutto vuoto coi vuoti del giorno, Geng e Yi sopra Ji):
+        // "Il TY e' vuoto e ha una penalita' interna. Bing Wu su Li comunque fa da ponte, l'ora Shen rafforza ulteriormente. Ji You invece drena lo
+        // ZF perche' Ji sta su Qian e You clasha Aggressor che sta li' attivando il palazzo".
+        // tyVuotoPena: TY vuoto coi vuoti del giorno (regola del di pan) E penalita' nel suo palazzo (Ji-Geng, o Ren con Assistant/Delusion):
+        // il TY non riceve e non vince; le forme che fanno vincere il TY non agiscono (QMDJ_ORE_TYVUOTOPENA=false spegne).
+        // rafforzaZF: con tyVuotoPena, il ramo dell'ora e' un ramo del palazzo dello ZF: lo rafforza, segue.
+        // drenaZFauto: P = palazzo che lo ZF genera (non il TY); lo stelo dell'ora nel cielo di P e il ramo dell'ora clasha il ramo portato dalla
+        // stella o dalla porta di P: autoclash che attiva P, lo ZF si svuota, non segue.
+        if (pty && pty !== pc && W.QMDJ_ORE_TYVUOTOPENA !== false) { var dTp = c.palaces[pty], ciT = [dTp.tiH, dTp.ti2H], teT = [dTp.diH, dTp.di2H], penaT = false;
+          ciT.forEach(function (t) { teT.forEach(function (e) { if ((t === '己' && e === '庚') || (t === '庚' && e === '己')) penaT = true; }); });
+          if ([dTp.tiH, dTp.ti2H, dTp.diH, dTp.di2H].indexOf('壬') >= 0 && (dTp.star === 'Assistant' || (dTp.doorName || dTp.door) === 'Delusion')) penaT = true;
+          if (penaT && palVuoto(c, pty, vuotiDi(c.giorno))) { o.tyVuotoPena = true;
+            if (PB[pc].indexOf(BR[i]) >= 0) { o.rafforzaZF = true; o.rafforzaZFMotivo = BR[i] + ' nel palazzo dello ZF, col TY vuoto e penalizzato: lo rafforza, segue'; } } }
+        if (pty && pty !== pc) { var rA = function (q) { var d = c.palaces[q]; return (W.QMDJ_ORE_DRENA_LARGO === true ? (PB[q] || '') : '') + (PB[STARHOME[d.star]] || '') + (PB[DOORHOME[d.doorName || d.door]] || ''); };   // come detto da Edu: il ramo della stella o della porta ("You clasha Aggressor"); QMDJ_ORE_DRENA_LARGO=true = anche il ramo del palazzo (Claude, 938 ore neutre)
+          for (var qA = 1; qA <= 9; qA++) { if (qA === 5 || qA === pc || qA === pty || GEN[PEL[pc]] !== PEL[qA]) continue;
+            if ([c.palaces[qA].tiH, c.palaces[qA].ti2H].indexOf(stB) >= 0 && rA(qA).split('').some(function (b) { return clash(b, BR[i]); })) {
+              o.drenaZFauto = true; o.drenaZFautoMotivo = stB + BR[i] + ': ' + stB + ' nel cielo di ' + qA + ' e ' + BR[i] + ' clasha un suo ramo, attiva il palazzo che lo ZF genera: non segue'; } } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       // Edu 02/12/2026 (USDJPY 21/12/2023: "Ji Wei che tecnicamente dovrebbe opporsi a Chou non puo' farlo perche' Chou invernale e' troppo forte";
