@@ -1091,7 +1091,11 @@
     for (kb = 1; kb <= 9; kb++) if (kb !== 5 && c.palaces[kb].zhiFu) zfB = kb;
     if (zfB) for (kb = 1; kb <= 9; kb++) if (kb !== 5 && c.palaces[kb].star === HOMEb[zfB]) tyB = kb;
     var stessi = due && zfB && tyB && zfB !== tyB && zb && zb.dir && !zb.paralleli && palOf(c, stemOf(c.giorno)) === zfB && palOf(c, stemOf(c.pilastro)) === tyB;
-    if (!stessi && (due || !zb || zb.paralleli || !zb.dir)) { var db = letturaBase(c, trend, 'dshs'); c._sis = 'zfty';
+    // S91 (Edu 02/12/2026, ripetuto: "si usa SOLO quando ZFTY sono sullo stesso palazzo o su palazzi dello stesso elemento e non si riesce a
+    // decidere"; gia' 18/11 e 24/11). Il DsHs entra nella bilancia SOLO con ZF e TY paralleli o con lo ZFTY muto. L'uso "sempre tutti e due" di S79
+    // era una lettura sbagliata di Claude: QMDJ_BIL_DSHS_SEMPRE=true lo rimette, solo per le prove.
+    var dshsSempre = W.QMDJ_BIL_DSHS_SEMPRE === true;
+    if (!stessi && ((dshsSempre && due) || !zb || zb.paralleli || !zb.dir)) { var db = letturaBase(c, trend, 'dshs'); c._sis = 'zfty';
       if (db && !(zb && zb.parTimely && !due)) prendi(zb && zb.paralleli ? 'DsHs (ZF e TY paralleli)' : 'DsHs', conTiene(db)); }
     for (k = 0; k < args.length; k++) metti('arg: ' + args[k].k.replace(/^base: /, 'base '), args[k].f + ': ' + args[k].k.replace(/^base: /, '') + ' -> ' + (args[k].v ? 'segue' : 'non segue'), seg(args[k].v));
     // Edu 28/11/2026 (GBPUSD 27/11/2026, trend SHORT, sceso; la bilancia diceva LONG 2 a 1 e ha sbagliato): "quello che conta di piu'
@@ -1234,9 +1238,9 @@
     // Edu 26/11/2026 (USDCAD 05/11/2026, Death sul TY eppure NON ha seguito): "Qui anche DsHs dicono la stessa cosa" (DS nel palazzo
     // dello ZF, HS in quello del TY: il DsHs ripete la relazione dello ZFTY). Allora la relazione e' confermata:
     // a) la porta Death sul TY NON toglie il peso a "ZF genera il TY" (QMDJ_BIL_DSHS_TIENE=false la spegne);
-    // b) estensione di Claude, per ogni relazione di base: la conferma del DsHs e' una voce in piu', peso 1 (QMDJ_BIL_DSHS_CONF=false la spegne). Misura 26/11: bilancia 53,4% -> 53,8% · 52,5% -> 52,9%.
+    // b) estensione di Claude, per ogni relazione di base: la conferma del DsHs e' una voce in piu', peso 1. SPENTA il 02/12/2026 (Edu: il DsHs solo coi paralleli): QMDJ_BIL_DSHS_CONF=true la riaccende. Misura 26/11: bilancia 53,4% -> 53,8% · 52,5% -> 52,9%.
     var confDsHs = !!stessi, baseZ = null; for (k = 0; k < voci.length; k++) if (/^arg: base /.test(voci[k].k) && /^ZFTY: /.test(voci[k].t)) { baseZ = voci[k]; break; }
-    if (confDsHs && baseZ && W.QMDJ_BIL_DSHS_CONF !== false) metti('DsHs conferma', 'DS col ZF e HS col TY: anche il DsHs dice la stessa cosa', baseZ.dir);
+    if (confDsHs && baseZ && W.QMDJ_BIL_DSHS_CONF === true) metti('DsHs conferma', 'DS col ZF e HS col TY: anche il DsHs dice la stessa cosa', baseZ.dir);
     if (!(confDsHs && W.QMDJ_BIL_DSHS_TIENE !== false))
     if (W.QMDJ_BIL_DEATH_GENERA !== false && voci.some(function (v) { return v.k === 'Death TY'; }))
       for (k = 0; k < voci.length; k++) if (/^ZFTY: il giorno genera l'ora/.test(voci[k].t) && voci[k].peso) { voci[k].peso = 0; voci[k].t += ' — ma il TY ha la porta Death: non pesa'; }

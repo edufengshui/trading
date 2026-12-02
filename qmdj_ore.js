@@ -376,7 +376,9 @@
         // ramo dell'ora si combina (六合) col ramo portato dalla porta o dalla stella di quel palazzo: lo ZF resta legato, non segue.
         // bloccaZFdoppio: la combinazione c'e' con tutte e due (porta e stella), come nella carta.
         { var dZb = c.palaces[pc], soc = LIUHE[BR[i]], rPb = PB[DOORHOME[dZb.doorName || dZb.door]] || '', rSb = PB[STARHOME[dZb.star]] || '';
-          if (stB === dZb.tiH && (rPb.indexOf(soc) >= 0 || rSb.indexOf(soc) >= 0)) { o.bloccaZF = true; o.bloccaZFdoppio = rPb.indexOf(soc) >= 0 && rSb.indexOf(soc) >= 0;
+          if (stB === dZb.tiH && (rPb.indexOf(soc) >= 0 || rSb.indexOf(soc) >= 0)) { o.bloccaZFdoppio = rPb.indexOf(soc) >= 0 && rSb.indexOf(soc) >= 0; o.bloccaZFsemplice = !o.bloccaZFdoppio;
+            // Edu: "(doppia combinazione)" -> conta solo la doppia; la semplice (porta o stella) e' PROVA DI CLAUDE: QMDJ_ORE_BLOCCA_SEMPLICE=true
+            o.bloccaZF = o.bloccaZFdoppio || W.QMDJ_ORE_BLOCCA_SEMPLICE === true;
             o.bloccaZFMotivo = stB + BR[i] + ': ' + stB + ' col Commander, ' + BR[i] + ' si combina con ' + soc + ' portato ' + (o.bloccaZFdoppio ? 'dalla porta e dalla stella' : (rPb.indexOf(soc) >= 0 ? 'dalla porta' : 'dalla stella')) + ' dello ZF: lo ZF e\' bloccato, non segue'; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
