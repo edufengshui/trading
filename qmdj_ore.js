@@ -199,7 +199,10 @@
         // (controllato dal mese o dalla stagione del mese, o li' controlla lui) non riceve: l'ora compatta rende lo ZF potente, segue
         // (attivaCmdTYdebole). La forma "non segue" vale solo col TY non vuoto e non debole.
         var STG = { '寅':'legno','卯':'legno','辰':'legno','巳':'fuoco','午':'fuoco','未':'fuoco','申':'metallo','酉':'metallo','戌':'metallo','亥':'acqua','子':'acqua','丑':'acqua' };
-        var tyDeb = !!(pty && (untimely(c, pty) || CTL[STG[c.mese[1]]] === PEL[pty] || CTL[PEL[pty]] === STG[c.mese[1]]));
+        // Edu 02/12/2026 (GBPUSD 13/11/2025: TY in Gen debole nel mese Hai ma NON colpito dal giorno; Jia Wu 26 contro): "ZF genera il TY". Il TY
+        // debole basta solo se il giorno lo colpisce (GBPUSD 28/04/2025: "il Giorno Ding Mao lo colpisce da un forte Zhen"): il ramo del giorno
+        // clasha un ramo del palazzo del TY. Senza il colpo del giorno resta "il Commander attivo genera il TY: non segue".
+        var tyDeb = !!(pty && (untimely(c, pty) || CTL[STG[c.mese[1]]] === PEL[pty] || CTL[PEL[pty]] === STG[c.mese[1]]) && (W.QMDJ_ORE_TYDEB_COLPO === false || PB[pty].split('').some(function (y) { return clash(y, c.giorno[1]); })));
         if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && (!palVuoto(c, pty, vuotiDi(c.giorno)) || tyTimelyForte(c, pty)) && tyDeb) {
           o.attivaCmdTYdebole = true; o.attivaCmdTYdeboleMotivo = stB + BR[i] + ' rende lo ZF potente, il TY e\' debole nel mese: segue';
           if (PB[pty].split('').some(function (y) { return clash(y, c.giorno[1]); })) o.attivaCmdTYdeboleColpito = true; }
@@ -318,6 +321,12 @@
         if (OPP[pc]) { var dOp = c.palaces[OPP[pc]], WHo = { '甲':'己','己':'甲','乙':'庚','庚':'乙','丙':'辛','辛':'丙','丁':'壬','壬':'丁','戊':'癸','癸':'戊' };
           var portaOp = (PB[STARHOME[dOp.star]] || '').indexOf(BR[i]) >= 0 || (PB[DOORHOME[dOp.doorName || dOp.door]] || '').indexOf(BR[i]) >= 0;
           if (portaOp && WHo[stB] === c.palaces[pc].tiH) { o.colpisceZFopposto = true; o.colpisceZFoppostoMotivo = BR[i] + ' portato nel palazzo di fronte allo ZF, con ' + stB + ' che clasha e si combina con ' + c.palaces[pc].tiH + ': lo ZF e\' legato, non segue'; if (pty && CTL[PEL[pty]] === PEL[pc]) o.colpisceZFoppostoCtl = true; } }
+        // Edu 02/12/2026 (GBPUSD 13/11/2025, Ren Chen 07-09 GMT 48 contro; TY Hero in Gen con la porta Delusion): "Ren Chen esiste in Gen in quanto
+        // contenuti nella porta Delusion (Ren e' anch'esso Jia Chen Ren)". oraNelTY: il ramo dell'ora e' contenuto nella porta o nella stella del
+        // palazzo del TY e lo stelo dell'ora porta lo stesso ramo (六仪): l'ora vive nel TY e lo accende; con lo ZF che genera il TY: non segue.
+        if (pty && pty !== pc && GEN[PEL[pc]] === PEL[pty]) { var dTn = c.palaces[pty];
+          var nelTY = (PB[STARHOME[dTn.star]] || '').indexOf(BR[i]) >= 0 || (PB[DOORHOME[dTn.doorName || dTn.door]] || '').indexOf(BR[i]) >= 0;
+          if (nelTY && YIR[stB] === BR[i]) { o.oraNelTY = true; o.oraNelTYMotivo = stB + BR[i] + ' vive nel palazzo del TY (porta o stella col ramo ' + BR[i] + ', e ' + stB + ' lo porta): accende il TY, non segue'; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       // Edu 02/12/2026 (USDJPY 21/12/2023: "Ji Wei che tecnicamente dovrebbe opporsi a Chou non puo' farlo perche' Chou invernale e' troppo forte";
