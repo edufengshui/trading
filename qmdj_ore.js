@@ -327,6 +327,19 @@
         if (pty && pty !== pc && GEN[PEL[pc]] === PEL[pty]) { var dTn = c.palaces[pty];
           var nelTY = (PB[STARHOME[dTn.star]] || '').indexOf(BR[i]) >= 0 || (PB[DOORHOME[dTn.doorName || dTn.door]] || '').indexOf(BR[i]) >= 0;
           if (nelTY && YIR[stB] === BR[i]) { o.oraNelTY = true; o.oraNelTYMotivo = stB + BR[i] + ' vive nel palazzo del TY (porta o stella col ramo ' + BR[i] + ', e ' + stB + ' lo porta): accende il TY, non segue'; } }
+        // Edu 02/12/2026 (GBPUSD 25/11/2025, trend SHORT, 60 contro; ZF in Kan, Gen (terra) col DS Wu e Xin, stella Rice che contiene Wei; Ji Wei 44
+        // contro, Xin You 34 contro, Ren Xu 46 con): "Wei e' contenuto dentro Rice in Gen, nello stesso palazzo c'e' lo stelo del giorno Wu e lo stelo
+        // dell'ora che continua ad andare contro il trend: Xin You. Quindi e' questo Gen attivato tre volte ad impedire la vittoria dello ZF. Un
+        // recupero parziale lo vediamo con l'ora Ren Xu. Ren clasha Ji in Qian e pure Xu potenzia Qian che fa da ponte fra Gen e lo ZF".
+        // attivaNemicoZF: G = palazzo che controlla lo ZF e ospita lo stelo del giorno; l'ora lo attiva (ramo di G, suo o portato da stella o porta,
+        // o stelo dell'ora in G): non segue. ponteNemicoZF: Q = ponte fra G e lo ZF (G genera Q, Q genera lo ZF); il ramo dell'ora e' un ramo di Q:
+        // il qi di G passa allo ZF, segue.
+        { var dsV = stemVisibile(c.giorno), ramiG = function (q) { var d = c.palaces[q]; return (PB[q] || '') + (PB[STARHOME[d.star]] || '') + (PB[DOORHOME[d.doorName || d.door]] || ''); };
+          for (var qN = 1; qN <= 9; qN++) { if (qN === 5 || qN === pc || CTL[PEL[qN]] !== PEL[pc]) continue; var dN = c.palaces[qN];
+            if ([dN.tiH, dN.ti2H, dN.diH, dN.di2H].indexOf(dsV) < 0) continue;
+            if (ramiG(qN).indexOf(BR[i]) >= 0 || [dN.tiH, dN.ti2H, dN.diH, dN.di2H].indexOf(stB) >= 0) { o.attivaNemicoZF = true; o.attivaNemicoZFMotivo = stB + BR[i] + ' attiva ' + qN + ', che col giorno controlla lo ZF: non segue'; }
+            for (var qQ2 = 1; qQ2 <= 9; qQ2++) { if (qQ2 === 5 || qQ2 === qN || qQ2 === pc) continue;
+              if (GEN[PEL[qN]] === PEL[qQ2] && GEN[PEL[qQ2]] === PEL[pc] && PB[qQ2].indexOf(BR[i]) >= 0) { o.ponteNemicoZF = true; o.ponteNemicoZFMotivo = BR[i] + ' potenzia ' + qQ2 + ', ponte fra ' + qN + ' e lo ZF: segue'; } } } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       // Edu 02/12/2026 (USDJPY 21/12/2023: "Ji Wei che tecnicamente dovrebbe opporsi a Chou non puo' farlo perche' Chou invernale e' troppo forte";

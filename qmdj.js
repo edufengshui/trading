@@ -1311,6 +1311,11 @@
           // Edu (EURJPY 05/10/2026: "nell'ora dello schema il cross e' andato all'opposto del trend, e' quello che ci si aspetta in una carta fan yin")
           // e GBPUSD 25/11/2025 (fan yin totale, l'ora che spinge lo ZF va contro): nel fan yin totale le forme "segue" delle ore non agiscono.
           for (var fk in FOR) if (oO[fk] && !visO[fk] && !(FOR[fk][0] > 0 && oO.zfVuotoGiorno && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(FOR[fk][0] > 0 && fyTotOre)) { visO[fk] = 1; vO += FOR[fk][0]; nomi.push(FOR[fk][1] + ' (' + oO.pilastro + ')'); } }
+        // Edu 02/12/2026 (GBPUSD 25/11/2025: "e' questo Gen attivato tre volte ad impedire la vittoria dello ZF"; EURJPY 02/09/2026: "Kun e' attivato
+        // ben tre volte"). Voce di giornata: il palazzo che controlla lo ZF ospita lo stelo del giorno (prima attivazione) e almeno due ore lo
+        // attivano (attivaNemicoZF di qmdj_ore.js): tre attivazioni, lo ZF non vince -> non segue. QMDJ_BIL_NEMICO3=false la spegne.
+        if (W.QMDJ_BIL_NEMICO3 !== false) { var nN = 0, oreN = []; for (var hN = 1; hN <= 9; hN++) if (OQ[hN] && OQ[hN].attivaNemicoZF) { nN++; oreN.push(OQ[hN].pilastro); }
+          if (nN >= 2) metti('palazzo nemico attivato tre volte', 'il palazzo che controlla lo ZF ospita il giorno ed e\' attivato dalle ore ' + oreN.join(', ') + ' -> non segue', opp, 1); }
         if (vO) metti('ore della carta', 'ore della carta: ' + nomi.join(', ') + ' -> ' + (vO > 0 ? 'segue' : 'non segue'), vO > 0 ? trend : opp, W.QMDJ_BIL_ORE_PESO === undefined ? 1 : W.QMDJ_BIL_ORE_PESO);
         else if (nomi.length) voci.push({ k: 'ore della carta', t: 'ore della carta: ' + nomi.join(', ') + ' -> si annullano', dir: null, peso: 0 }); } }
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
