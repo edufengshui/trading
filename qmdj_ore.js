@@ -316,6 +316,9 @@
       { var STGo = ['亥子丑', '寅卯辰', '巳午未', '申酉戌'].filter(function (g) { return g.indexOf(c.mese[1]) >= 0; })[0] || '';
         if (clash(c.giorno[1], BR[i]) && STGo.indexOf(c.giorno[1]) >= 0) o.bloccataStagione = true;
         if (clash(c.mese[1], BR[i])) o.bloccataMese = true; }
+      // Edu (dottrina del vuoto) e GBPUSD 13/11/2025 (Jia Wu del Commander su Li tutto vuoto coi vuoti del giorno, 26 contro): con lo ZF vuoto
+      // (vuoti del giorno, regola del di pan) le forme che rafforzano lo ZF non agiscono (zfVuotoGiorno).
+      if (pc && palVuoto(c, pc, vuotiDi(c.giorno))) o.zfVuotoGiorno = true;
       L.push(o); }
     return L; }
   // barre GMT della giornata di trading (00..20) che cadono in ogni ramo: 子 23-01 -> solo 00

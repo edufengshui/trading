@@ -1308,7 +1308,7 @@
         generaIntero: [-1, 'ora che genera chi e\' intero'], drenaZFgiornoMese: [-1, 'palazzo del mese che drena lo ZF'], portatoZF: [-1, 'ZF cede al TY'] };
       var OQ = null; try { OQ = QOr && QOr.ore ? QOr.ore(c, null) : null; } catch (e) { OQ = null; }
       if (OQ) { var vO = 0, visO = {}, nomi = []; for (var hO = 1; hO <= 9; hO++) { var oO = OQ[hO]; if (!oO || (oO.bloccataStagione && W.QMDJ_BIL_ORE_BLOCCO !== false)) continue;   // ora bloccata dal giorno della stagione (Edu, USDJPY 21/12/2023)
-          for (var fk in FOR) if (oO[fk] && !visO[fk]) { visO[fk] = 1; vO += FOR[fk][0]; nomi.push(FOR[fk][1] + ' (' + oO.pilastro + ')'); } }
+          for (var fk in FOR) if (oO[fk] && !visO[fk] && !(FOR[fk][0] > 0 && oO.zfVuotoGiorno && W.QMDJ_BIL_ORE_ZFVUOTO !== false)) { visO[fk] = 1; vO += FOR[fk][0]; nomi.push(FOR[fk][1] + ' (' + oO.pilastro + ')'); } }
         if (vO) metti('ore della carta', 'ore della carta: ' + nomi.join(', ') + ' -> ' + (vO > 0 ? 'segue' : 'non segue'), vO > 0 ? trend : opp, W.QMDJ_BIL_ORE_PESO === undefined ? 1 : W.QMDJ_BIL_ORE_PESO);
         else if (nomi.length) voci.push({ k: 'ore della carta', t: 'ore della carta: ' + nomi.join(', ') + ' -> si annullano', dir: null, peso: 0 }); } }
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
