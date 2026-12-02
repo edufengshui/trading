@@ -460,8 +460,10 @@
     else if (cb) { r.segue = true; r.motivo += ' · ora bloccata da una combinazione: segue'; }
     // DS/HS sopra 庚 (verifica 25/10/2026: il Commander su 庚 e' pessimo per dottrina, si estende a DS e HS?) -> non vince. QMDJ_GENG_DSHS=true.
     if ((W.QMDJ_GENG_DSHS === true || (c._sis === 'zfty' && W.QMDJ_GENG_ZFTY !== false)) && r.segue !== null) {   // ZFTY: acceso (Edu 26/10 18:42)
-      var gA = r.palGiorno && c.palaces[r.palGiorno].diH === '庚' && c.palaces[r.palGiorno].tiH !== '庚',
-          gB = r.palOra && c.palaces[r.palOra].diH === '庚' && c.palaces[r.palOra].tiH !== '庚';
+      // Edu 02/12/2026 (EURJPY 09/12/2025): "Geng e' combinato da Yi nello stesso palazzo" -> non e' un problema (QMDJ_BIL_GENG_YI=false spegne).
+      var yiP = function (p) { var d = c.palaces[p]; return W.QMDJ_BIL_GENG_YI !== false && [d.tiH, d.ti2H, d.diH, d.di2H].indexOf('乙') >= 0; };
+      var gA = r.palGiorno && c.palaces[r.palGiorno].diH === '庚' && c.palaces[r.palGiorno].tiH !== '庚' && !yiP(r.palGiorno),
+          gB = r.palOra && c.palaces[r.palOra].diH === '庚' && c.palaces[r.palOra].tiH !== '庚' && !yiP(r.palOra);
       // Edu 28/10/2026 (EURUSD 19/08): "a generare il Commander ci sono i due 丙 di mese e anno, lo ZF sta nel palazzo del Tai Sui e il TY e'
       // molto debole: nonostante lo ZF su 庚 il Commander vince". Sostegni: ts = ramo dell'anno nel palazzo; gen = stelo del mese o dell'anno
       // (nel cielo) in un palazzo che lo genera; deb = l'altro ha forza <= QMDJ_GENG_ECC_DEBOLE (1). QMDJ_GENG_ECC: 'off' | 'uno' | 'due' | 'tre' | 'ts' | 'gen' | 'deb'
