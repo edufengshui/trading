@@ -81,6 +81,10 @@
   // Edu 02/12/2026 (GBPUSD 09/12/2025): "Il TY e' vuoto ma il palazzo e' molto timely" -> un palazzo molto timely (stesso elemento del mese
   // o generato dal mese o dalla sua stagione) non conta come vuoto per il TY.
   function tyTimelyForte(c, p) { var me = BEL[c.mese[1]], pe = PEL[p], SG = { '寅':'legno','卯':'legno','辰':'legno','巳':'fuoco','午':'fuoco','未':'fuoco','申':'metallo','酉':'metallo','戌':'metallo','亥':'acqua','子':'acqua','丑':'acqua' }[c.mese[1]];
+    // S91 (02/12/2026): nelle forme del Commander compatto (attivaCmdTYvuoto / TYdebole / GeneraTY) questa eccezione era un'estensione di Claude
+    // e rovesciava la carta letta da Edu EURJPY 30/10/2025 ("Il TY e' vuoto e Ren Yin e' compatto con lo ZF": Qian tutto vuoto nel mese Xu,
+    // quindi timely, e per Edu resta vuoto). SPENTA li': QMDJ_ORE_TYTIMELY=true la riaccende.
+    if (W.QMDJ_ORE_TYTIMELY !== true) return false;
     return pe === me || GEN[me] === pe || pe === SG || GEN[SG] === pe; }
   function untimely(c, p) { var me = BEL[c.mese[1]], pe = PEL[p]; return CTL[me] === pe || CTL[pe] === me; }
   // Edu 01/12/2026: non esiste "vuoto a meta'". Palazzo a due rami con un solo ramo vuoto: e' vuoto (tutto) solo se lo stelo del di pan
