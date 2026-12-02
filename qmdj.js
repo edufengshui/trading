@@ -1121,9 +1121,19 @@
       if (W.QMDJ_BIL_ZFPAL !== false) { var TOMBAP = { Rest: 4, Injury: 2, Delusion: 2, View: 6, Open: 8, Shocking: 8 }, CLP = { '癸': 2, '庚': 8, '戊': 9, '己': 4, '壬': 6, '辛': 1 },
           CMDH = { Wu: '戊', Ji: '己', Geng: '庚', Xin: '辛', Ren: '壬', Gui: '癸' }, xzp = c.palaces[zf], dnZ = xzp.doorName || xzp.door, cmh = CMDH[xzp.cmdStem] || xzp.tiH;
         if (W.QMDJ_BIL_ZFCLASH_XIN === false) delete CLP['辛'];   // Edu 26/11/2026: "Giusto Jia Zi Wu in Li, Zi contro Wu. Jia Wu Xin in Kan pure, aggiungi entrambi"
-        if (TOMBAP[dnZ] === zf) metti('porta ZF in tomba', 'la porta ' + dnZ + ' nel palazzo dello ZF (' + NOMEP[zf] + ') e\' in tomba: lo ZF ha meno energia ', debDir);
+        // Edu 02/12/2026 (EURJPY 09/12/2025, Injury in Kun nel mese Zi): "Injury non puo' stare in tomba quando il Legno e' forte". La porta di
+        // legno (Injury, Delusion) non e' in tomba se il legno e' forte nel mese (mese di legno o d'acqua, che lo genera). QMDJ_BIL_TOMBA_FORTE=false
+        // spegne; QMDJ_BIL_TOMBA_FORTE_TUTTE=true = estensione di Claude a tutte le porte col loro elemento (SPENTA, non dettata).
+        var ELP = { Rest: 'acqua', Birth: 'terra', Injury: 'legno', Delusion: 'legno', View: 'fuoco', Death: 'terra', Shocking: 'metallo', Open: 'metallo' };
+        var MEL = { '子': 'acqua', '亥': 'acqua', '寅': 'legno', '卯': 'legno', '巳': 'fuoco', '午': 'fuoco', '申': 'metallo', '酉': 'metallo', '辰': 'terra', '戌': 'terra', '丑': 'terra', '未': 'terra' };
+        var GENM = { legno: 'fuoco', fuoco: 'terra', terra: 'metallo', metallo: 'acqua', acqua: 'legno' }, elD = ELP[dnZ], meD = MEL[c.mese[1]];
+        var portaForte = W.QMDJ_BIL_TOMBA_FORTE !== false && (elD === 'legno' || W.QMDJ_BIL_TOMBA_FORTE_TUTTE === true) && (elD === meD || GENM[meD] === elD);
+        if (TOMBAP[dnZ] === zf && !portaForte) metti('porta ZF in tomba', 'la porta ' + dnZ + ' nel palazzo dello ZF (' + NOMEP[zf] + ') e\' in tomba: lo ZF ha meno energia ', debDir);
         if (CLP[cmh] === zf) metti('ZF clasha il palazzo', 'lo stelo del Commander (' + xzp.cmdStem + ') clasha il suo palazzo (' + NOMEP[zf] + '): lo ZF ha meno energia ', debDir); }
-      if (c.palaces[zf].diH === '庚' || c.palaces[zf].di2H === '庚') metti('ZF sopra Geng', 'lo ZF (Jia) in ' + NOMEP[zf] + ' sta sopra Geng: clash serio, lo ZF e\' indebolito ', debDir);
+      // Edu 02/12/2026 (EURJPY 09/12/2025, Kun: Xin sopra Geng e Yi): "Il commander che sta sopra Geng non e' un problema perche' Geng e'
+      // combinato da Yi nello stesso palazzo" (乙庚). Con Yi nel palazzo dello ZF la voce cade. QMDJ_BIL_GENG_YI=false spegne.
+      var gengLegato = function (q) { var d = c.palaces[q]; return W.QMDJ_BIL_GENG_YI !== false && [d.tiH, d.ti2H, d.diH, d.di2H].indexOf('乙') >= 0; };
+      if ((c.palaces[zf].diH === '庚' || c.palaces[zf].di2H === '庚') && !gengLegato(zf)) metti('ZF sopra Geng', 'lo ZF (Jia) in ' + NOMEP[zf] + ' sta sopra Geng: clash serio, lo ZF e\' indebolito ', debDir);
       // Edu 25/11/2026 (carta 10, USDCHF 23/11/2026: ZF in Dui e TY in Qian paralleli, tutto tace): "Il TY ha una penalita' nel suo
       // palazzo"; "la penalita' e' Ji sopra Geng o l'opposto. E' tipica del qimen". Ji sopra Geng o Geng sopra Ji (cielo/terra)
       // nel palazzo del TY -> il TY e' indebolito (segue). Solo sul TY, come dettato. QMDJ_BIL_PENA=false la spegne.
@@ -1352,7 +1362,7 @@
       if (tuttoV(ty)) metti('TY vuoto', 'il TY (' + NOMEP[ty] + ') e\' nel vuoto dell\'ora', true);
     }
     if (zf) { var xz = c.palaces[zf];
-      if (xz.diH === '庚' || xz.di2H === '庚') metti('ZF sopra Geng', 'lo ZF (Jia) in ' + NOMEP[zf] + ' sta sopra Geng', false);
+      if ((xz.diH === '庚' || xz.di2H === '庚') && !(W.QMDJ_BIL_GENG_YI !== false && [xz.tiH, xz.ti2H, xz.diH, xz.di2H].indexOf('乙') >= 0)) metti('ZF sopra Geng', 'lo ZF (Jia) in ' + NOMEP[zf] + ' sta sopra Geng', false);
       if (bloccato(c, zf)) metti('ZF bloccato', 'lo ZF e\' bloccato da una combinazione fra cielo e terra', false);
       var vuZ = vuotiDi(c.pilastro), brz = PBR[zf], tv = true; for (k = 0; k < brz.length; k++) if (vuZ.indexOf(brz[k]) < 0) tv = false;
       if (tv) metti('ZF vuoto', 'lo ZF (' + NOMEP[zf] + ') e\' nel vuoto dell\'ora', false); }
