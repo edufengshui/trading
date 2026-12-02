@@ -1095,9 +1095,9 @@
     // decidere"; gia' 18/11 e 24/11). Il DsHs entra nella bilancia SOLO con ZF e TY paralleli o con lo ZFTY muto. L'uso "sempre tutti e due" di S79
     // era una lettura sbagliata di Claude: QMDJ_BIL_DSHS_SEMPRE=true lo rimette, solo per le prove.
     var dshsSempre = W.QMDJ_BIL_DSHS_SEMPRE === true;
-    // S91 (Edu 02/12/2026, "Uffa togli HsDs"): il DsHs e' TOLTO dalla bilancia, anche con ZF e TY paralleli o con lo ZFTY muto.
-    // QMDJ_BIL_DSHS='paralleli' rimette l'uso solo coi paralleli / ZFTY muto; QMDJ_BIL_DSHS_SEMPRE=true l'uso su tutte le carte (solo prove).
-    var dshsBil = W.QMDJ_BIL_DSHS === 'paralleli' || dshsSempre;
+    // S91 (Edu 02/12/2026): "Non volevo che togliessi DsHs quando ZFTY sono paralleli" -> il DsHs resta SOLO coi paralleli / ZFTY muto.
+    // QMDJ_BIL_DSHS='off' lo toglie del tutto (solo prove); QMDJ_BIL_DSHS_SEMPRE=true l'uso su tutte le carte (solo prove).
+    var dshsBil = W.QMDJ_BIL_DSHS !== 'off' || dshsSempre;
     if (dshsBil && !stessi && ((dshsSempre && due) || !zb || zb.paralleli || !zb.dir)) { var db = letturaBase(c, trend, 'dshs'); c._sis = 'zfty';
       if (db && !(zb && zb.parTimely && !due)) prendi(zb && zb.paralleli ? 'DsHs (ZF e TY paralleli)' : 'DsHs', conTiene(db)); }
     for (k = 0; k < args.length; k++) metti('arg: ' + args[k].k.replace(/^base: /, 'base '), args[k].f + ': ' + args[k].k.replace(/^base: /, '') + ' -> ' + (args[k].v ? 'segue' : 'non segue'), seg(args[k].v));
