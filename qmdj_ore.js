@@ -212,6 +212,14 @@
           if (PB[pty].split('').some(function (y) { return clash(y, c.giorno[1]); })) o.attivaCmdTYdeboleColpito = true; }
         if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && (!palVuoto(c, pty, vuotiDi(c.giorno)) || tyTimelyForte(c, pty)) && !tyDeb) { o.attivaCmdGeneraTY = true;
           o.attivaCmdGeneraTYMotivo = stB + BR[i] + ' attiva il Commander nel suo palazzo, e lo ZF genera il TY: non segue'; }
+        // PROVA DI CLAUDE (S92, 02/12/2026, NON dettata, da validare con Edu; carta EURJPY 08/12/2025, Xin Mao 27 con, giornata 66 con): la stessa
+        // ora del Commander compatto quando lo ZF e' tutto vuoto coi vuoti del giorno ma NON untimely nel mese. Lettura: l'ora porta il ramo del
+        // palazzo, riempie il vuoto, il Commander diventa reale e spinge col trend (specchio di Edu 29/10/2026, USDJPY 10/09: "lo ZF e' vuoto e
+        // untimely: quando arriva la sua ora inizia la discesa contro il trend"; e Edu 11/10/2026: una linea vuota timely esce dal vuoto
+        // facilmente, una untimely mai). Solo indicazione; QMDJ_ORE_RIEMPIE=true la fa votare (segue) al posto di attivaCmdGeneraTY.
+        if (o.attivaCmdGeneraTY && palVuoto(c, pc, vuotiDi(c.giorno)) && !untimely(c, pc)) { o.riempieZFvuoto = true;
+          o.riempieZFvuotoMotivo = stB + BR[i] + ' compatta nello ZF vuoto ma timely: riempie il vuoto, il Commander diventa reale: segue';
+          if (W.QMDJ_ORE_RIEMPIE === true) { o.riempieZFvuotoVota = true; delete o.attivaCmdGeneraTY; delete o.attivaCmdGeneraTYMotivo; } }
         // Edu 01/12/2026 (stessa carta, ora dopo, Ren Yin 03-05 GMT 24 pip CON il trend; Ren nel di pan di Gen sotto lo ZF, Yin ramo di Gen):
         // "Xin e' lo stelo del Tien Pan quindi e' attivo. Ren Yin invece e' passivo tiene a se' e richiama". richiamaCmd: lo stelo dell'ora
         // sta nel DI PAN del palazzo dello ZF (non nel cielo), il ramo dell'ora e' un ramo di quel palazzo, e lo ZF genera il TY: il palazzo
