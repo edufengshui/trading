@@ -266,6 +266,19 @@
             if (!colp) continue; o.colpiscePonteTYlargo = true;
             var dBn = c.palaces[qB].doorName || c.palaces[qB].door;
             if (dBn === 'View') { o.colpiscePonteTY = true; o.colpiscePonteTYMotivo = BR[i] + ' colpisce il ponte View (' + qB + ') che aiuta il TY: segue'; } } }
+        // Edu 02/12/2026 (EURJPY 02/09/2026, trend LONG, 177 contro; ZF in Li, TY Hero in Xun, DS Wu in Kun col ramo del mese Shen; Yi Mao 05-07
+        // 70 contro, Ji Wei 13-15 82 contro): "Kun e' attivato ben tre volte: 1. Il giorno Wu Yin auto clasha 2. L'ora Yi Mao clasha da Gen con Yi e
+        // Mao contenuto in Aggressor 3. L'ora Ji Wei. La forte attivazione di Kun sottrae energia allo ZF piu' di quanto il TY possa rifornire da
+        // Xun". drenaZF: P = il palazzo che lo ZF genera (non il TY); l'ora attiva P: il ramo dell'ora e' un ramo di P, o l'ora e' completa o si
+        // autoclasha sull'asse di P (stelo in P o nel palazzo di fronte, ramo nell'altro, suo o portato da stella o porta). drenaZFgiorno: anche
+        // il pilastro del giorno si autoclasha (o e' completo) sull'asse di P. Solo indicazioni: non segue.
+        if (pty && pty !== pc) { var ramiP = function (q) { var d = c.palaces[q]; return (PB[q] || '') + (PB[STARHOME[d.star]] || '') + (PB[DOORHOME[d.doorName || d.door]] || ''); };
+          var stInP = function (q, st) { var d = c.palaces[q]; return [d.tiH, d.ti2H, d.diH, d.di2H].indexOf(st) >= 0; };
+          var attiva = function (q, st, br) { var o2 = OPP[q]; return PB[q].indexOf(br) >= 0 || (stInP(q, st) && ramiP(q).indexOf(br) >= 0) || (o2 && ((stInP(o2, st) && ramiP(q).indexOf(br) >= 0) || (stInP(q, st) && ramiP(o2).indexOf(br) >= 0))); };
+          for (var qO = 1; qO <= 9; qO++) { if (qO === 5 || qO === pc || qO === pty || GEN[PEL[pc]] !== PEL[qO]) continue;
+            if (attiva(qO, stB, BR[i])) { o.drenaZF = true; o.drenaZFMotivo = stB + BR[i] + ' attiva ' + qO + ', che lo ZF genera: lo ZF perde energia, non segue';
+              var gS = stemVisibile(c.giorno), gB = c.giorno[1], oQ = OPP[qO];
+              if ((stInP(qO, gS) && ramiP(qO).indexOf(gB) >= 0) || (oQ && ((stInP(qO, gS) && ramiP(oQ).indexOf(gB) >= 0) || (stInP(oQ, gS) && ramiP(qO).indexOf(gB) >= 0)))) { o.drenaZFgiorno = true; if (PB[qO].indexOf(c.mese[1]) >= 0) o.drenaZFgiornoMese = true; } } } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
