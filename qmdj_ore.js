@@ -386,7 +386,11 @@
           ciT.forEach(function (t) { teT.forEach(function (e) { if ((t === '己' && e === '庚') || (t === '庚' && e === '己')) penaT = true; }); });
           if ([dTp.tiH, dTp.ti2H, dTp.diH, dTp.di2H].indexOf('壬') >= 0 && (dTp.star === 'Assistant' || (dTp.doorName || dTp.door) === 'Delusion')) penaT = true;
           if (penaT && palVuoto(c, pty, vuotiDi(c.giorno))) { o.tyVuotoPena = true;
-            if (PB[pc].indexOf(BR[i]) >= 0) { o.rafforzaZF = true; o.rafforzaZFMotivo = BR[i] + ' nel palazzo dello ZF, col TY vuoto e penalizzato: lo rafforza, segue'; } } }
+            // S92: Edu ha letto "Bing Wu su Li comunque fa da ponte, l'ora Shen rafforza ulteriormente": il rafforzo viene DOPO il ponte TY -> ZF
+            // della stessa giornata. Senza un'ora ponte prima, la forma era una mia estensione (101 ore, -7,9 pip fino alle 21; dopo il ponte 10 ore,
+            // 70% con il trend nell'ora). QMDJ_ORE_RAFFORZA_LARGA=true rimette la versione larga.
+            var pontePrima = L.some(function (q) { return q && q.attivaPonteZF; });
+            if (PB[pc].indexOf(BR[i]) >= 0 && (pontePrima || W.QMDJ_ORE_RAFFORZA_LARGA === true)) { o.rafforzaZF = true; o.rafforzaZFMotivo = BR[i] + ' nel palazzo dello ZF, col TY vuoto e penalizzato: lo rafforza, segue'; } } }
         if (pty && pty !== pc) { var rA = function (q) { var d = c.palaces[q]; return (W.QMDJ_ORE_DRENA_LARGO === true ? (PB[q] || '') : '') + (PB[STARHOME[d.star]] || '') + (PB[DOORHOME[d.doorName || d.door]] || ''); };   // come detto da Edu: il ramo della stella o della porta ("You clasha Aggressor"); QMDJ_ORE_DRENA_LARGO=true = anche il ramo del palazzo (Claude, 938 ore neutre)
           for (var qA = 1; qA <= 9; qA++) { if (qA === 5 || qA === pc || qA === pty || GEN[PEL[pc]] !== PEL[qA]) continue;
             if ([c.palaces[qA].tiH, c.palaces[qA].ti2H].indexOf(stB) >= 0 && rA(qA).split('').some(function (b) { return clash(b, BR[i]); })) {

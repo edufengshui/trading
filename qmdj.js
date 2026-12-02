@@ -1066,6 +1066,31 @@
         SH = { Grass:1, Rice:2, Aggressor:3, Assistant:4, Heart:6, Pillar:7, Official:8, Hero:9 }, st = 0, dr = 0, k;
     for (k = 1; k <= 9; k++) if (k !== 5) { var d = c.palaces[k]; if (SH[d.star] === OPx[k]) st++; if (DH[d.doorName || d.door] === OPx[k]) dr++; }
     return st >= 7 && dr >= 7; }
+  // S92 (02/12/2026): le forme delle ore della carta, col loro verso (1 segue, -1 non segue), usate dalla bilancia e da oreCarta.
+  var FOR_ORE = { attivaPonteZF: [1, 'ponte TY -> ZF'], portaCombinaZFctl: [1, 'ramo portato nello ZF con stelo che si combina col Commander'], attivaCmdTYvuoto: [1, 'Commander compatto, TY vuoto'], attivaCmdTYdebole: [1, 'Commander compatto, TY debole'], sollecitaZF: [1, 'ZF timely sollecitato'],
+        richiamaCmd: [1, 'stelo passivo richiama'], stimolaZF: [1, 'ZF stimolato da fronte'], colpiscePonteTY: [1, 'ponte View colpito'], autoTYgenera: [1, 'autoclash del TY che genera lo ZF'],
+        eliminaCmd: [-1, 'Commander eliminato'], clashaZFView: [-1, 'ora compatta con View clasha lo ZF'], oraNelTY: [-1, 'ora che vive nel palazzo del TY'], colpisceZFoppostoCtl: [-1, 'ramo portato di fronte allo ZF con stelo che si combina col Commander'], cmdLegatoAttivaTY: [-1, 'Commander legato, TY attivato'], attivaCmdGeneraTY: [-1, 'Commander attivo genera il TY'], attivaPonteTY: [-1, 'ponte ZF -> TY'],
+        generaIntero: [-1, 'ora che genera chi e\' intero'], rafforzaZF: [1, 'ZF rafforzato col TY vuoto e penalizzato'], attaccaZF: [-1, 'ora di fronte nutrita dal TY attacca lo ZF'], bloccaZF: [-1, 'ZF bloccato da combinazione'], drenaZFauto: [-1, 'autoclash nel palazzo che lo ZF genera'], drenaZFgiornoMese: [-1, 'palazzo del mese che drena lo ZF'], portatoZF: [-1, 'ZF cede al TY'], riempieZFvuotoVota: [1, 'ora del Commander fa uscire lo ZF dal vuoto'], drenaTY: [1, 'ora che attiva il palazzo che il TY debole genera'] };
+  var TYVINCE_ORE = { attivaPonteTY: 1, colpisceZFoppostoCtl: 1, portatoZF: 1, oraNelTY: 1, cmdLegatoAttivaTY: 1, attivaCmdGeneraTY: 1, clashaZFView: 1 };
+  // S92 (02/12/2026, detto a Edu: "forme troppo larghe"): tre forme cablate da Claude piu' larghe della lettura di Edu, che sui sei anni non
+  // danno verso (autoclash del TY 1.211 ore, ZF sollecitato 1.063, ZF che cede 708: con il trend 47-51% nell'ora, nessuna delle condizioni
+  // delle sue carte - stelo nel cielo o nella terra, tempo del TY e dello ZF nel mese, verdetto della carta - le separa). Restano indicazioni
+  // in qmdj_ore.js; NON votano nella bilancia e NON vanno ai segnali delle ore finche' non le restringo con le carte. QMDJ_ORE_LARGHE=true le rimette.
+  var LARGHE_ORE = { autoTYgenera: 1, sollecitaZF: 1, portatoZF: 1 };
+  // S92 (Edu 02/12/2026: "Vorrei aprire le posizioni nelle ore indicate nelle carte OAP per tenerle fino alla fine"). Le ore della carta
+  // una per una, con gli stessi filtri della voce "ore della carta" della bilancia: per ogni ora cinese (01-19 GMT) la somma dei versi delle
+  // forme; se e' diversa da zero l'ora e' segnata, col verso del trade (trend se segue, opposto se non segue). Va ai segnali dell'EA.
+  function oreCarta(c, trend) {
+    if (!c || c.tipo !== 'oraria' || (trend !== 'LONG' && trend !== 'SHORT')) return [];
+    var QOr = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
+    var OQ = null; try { OQ = QOr && QOr.ore ? QOr.ore(c, null) : null; } catch (e) { OQ = null; } if (!OQ) return [];
+    var opp = trend === 'LONG' ? 'SHORT' : 'LONG', fyTot = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c), out = [];
+    for (var h = 1; h <= 9; h++) { var o = OQ[h]; if (!o || (o.bloccataStagione && W.QMDJ_BIL_ORE_BLOCCO === true)) continue;
+      var v = 0, nomi = [];
+      for (var fk in FOR_ORE) if (o[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(FOR_ORE[fk][0] < 0 && o.tyVuotoPena && TYVINCE_ORE[fk]) && !(FOR_ORE[fk][0] > 0 && o.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(FOR_ORE[fk][0] > 0 && fyTot)) { v += FOR_ORE[fk][0]; nomi.push(FOR_ORE[fk][1]); }
+      if (v) out.push({ ora_gmt: 2 * h - 1, pilastro: o.pilastro, dir: v > 0 ? trend : opp, segue: v > 0, forme: nomi }); }
+    return out; }
+
   function bilancia(c, trend) {
     if (!c || !c.palaces || (trend !== 'LONG' && trend !== 'SHORT')) return null;
     var opp = trend === 'LONG' ? 'SHORT' : 'LONG', voci = [], P = W.QMDJ_BIL_PESI || {}, k;
@@ -1321,17 +1346,14 @@
     // Misura (qmdj_lavoro/ore_bilancia.js, sei anni, giornate sopra 10 pip, prima del 2024 · dal 2024): bilancia 53,1% · 52,3% -> 52,7% · 53,7%.
     // QMDJ_BIL_ORE=false la spegne; QMDJ_BIL_ORE_PESO cambia il peso.
     if (W.QMDJ_BIL_ORE !== false && c.tipo === 'oraria') { var QOr = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
-      var FOR = { attivaPonteZF: [1, 'ponte TY -> ZF'], portaCombinaZFctl: [1, 'ramo portato nello ZF con stelo che si combina col Commander'], attivaCmdTYvuoto: [1, 'Commander compatto, TY vuoto'], attivaCmdTYdebole: [1, 'Commander compatto, TY debole'], sollecitaZF: [1, 'ZF timely sollecitato'],
-        richiamaCmd: [1, 'stelo passivo richiama'], stimolaZF: [1, 'ZF stimolato da fronte'], colpiscePonteTY: [1, 'ponte View colpito'], autoTYgenera: [1, 'autoclash del TY che genera lo ZF'],
-        eliminaCmd: [-1, 'Commander eliminato'], clashaZFView: [-1, 'ora compatta con View clasha lo ZF'], oraNelTY: [-1, 'ora che vive nel palazzo del TY'], colpisceZFoppostoCtl: [-1, 'ramo portato di fronte allo ZF con stelo che si combina col Commander'], cmdLegatoAttivaTY: [-1, 'Commander legato, TY attivato'], attivaCmdGeneraTY: [-1, 'Commander attivo genera il TY'], attivaPonteTY: [-1, 'ponte ZF -> TY'],
-        generaIntero: [-1, 'ora che genera chi e\' intero'], rafforzaZF: [1, 'ZF rafforzato col TY vuoto e penalizzato'], attaccaZF: [-1, 'ora di fronte nutrita dal TY attacca lo ZF'], bloccaZF: [-1, 'ZF bloccato da combinazione'], drenaZFauto: [-1, 'autoclash nel palazzo che lo ZF genera'], drenaZFgiornoMese: [-1, 'palazzo del mese che drena lo ZF'], portatoZF: [-1, 'ZF cede al TY'], riempieZFvuotoVota: [1, 'ora del Commander fa uscire lo ZF dal vuoto'], drenaTY: [1, 'ora che attiva il palazzo che il TY debole genera'] };
+      var FOR = FOR_ORE;
       // Edu 02/12/2026 (EURJPY 09/12/2025): col TY vuoto e penalizzato le forme che fanno vincere il TY non agiscono.
-      var TYVINCE = { attivaPonteTY: 1, colpisceZFoppostoCtl: 1, portatoZF: 1, oraNelTY: 1, cmdLegatoAttivaTY: 1, attivaCmdGeneraTY: 1, clashaZFView: 1 };
+      var TYVINCE = TYVINCE_ORE;
       var OQ = null; try { OQ = QOr && QOr.ore ? QOr.ore(c, null) : null; } catch (e) { OQ = null; } var fyTotOre = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c);
       if (OQ) { var vO = 0, visO = {}, nomi = []; for (var hO = 1; hO <= 9; hO++) { var oO = OQ[hO]; if (!oO || (oO.bloccataStagione && W.QMDJ_BIL_ORE_BLOCCO === true)) continue;   // blocco per stagione su tutte le forme: estensione di Claude, SPENTA (Edu su GBPUSD 09/12/2025 l'ha letta in altro modo)
           // Edu (EURJPY 05/10/2026: "nell'ora dello schema il cross e' andato all'opposto del trend, e' quello che ci si aspetta in una carta fan yin")
           // e GBPUSD 25/11/2025 (fan yin totale, l'ora che spinge lo ZF va contro): nel fan yin totale le forme "segue" delle ore non agiscono.
-          for (var fk in FOR) if (oO[fk] && !visO[fk] && !(FOR[fk][0] < 0 && oO.tyVuotoPena && TYVINCE[fk]) && !(FOR[fk][0] > 0 && oO.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(FOR[fk][0] > 0 && fyTotOre)) { visO[fk] = 1; vO += FOR[fk][0]; nomi.push(FOR[fk][1] + ' (' + oO.pilastro + ')'); } }
+          for (var fk in FOR) if (oO[fk] && !visO[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(FOR[fk][0] < 0 && oO.tyVuotoPena && TYVINCE[fk]) && !(FOR[fk][0] > 0 && oO.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(FOR[fk][0] > 0 && fyTotOre)) { visO[fk] = 1; vO += FOR[fk][0]; nomi.push(FOR[fk][1] + ' (' + oO.pilastro + ')'); } }
         // Edu 02/12/2026 (GBPUSD 25/11/2025: "e' questo Gen attivato tre volte ad impedire la vittoria dello ZF"; EURJPY 02/09/2026: "Kun e' attivato
         // ben tre volte"). Voce di giornata: il palazzo che controlla lo ZF ospita lo stelo del giorno (prima attivazione) e almeno due ore lo
         // attivano (attivaNemicoZF di qmdj_ore.js): tre attivazioni, lo ZF non vince -> non segue. QMDJ_BIL_NEMICO3=false la spegne.
@@ -1384,7 +1406,7 @@
   // cartaDi(ju, dun, pilastro): la carta rotante di un ju e di un'ora, senza data (per la tavola delle 1080).
   function cartaDi(ju, dun, gz) { var c = engine().getRotatingHourChart(2026, 1, 1, gz[0], gz[1], null, { ju: ju, dun: dun }); if (c) { c.pilastro = gz; c.ju = c.ju || ju; c.dun = c.dun || dun; } return c; }
 
-  var API = { lettura: lettura, flussoQi: flussoQi, yongShen: yongShen, azioniYS: azioniYS, bilanciaCarta: bilanciaCarta, cartaDi: cartaDi, unito: unito, unitoCascata: unitoCascata, bilancia: bilancia, fanYinTotale: fanYinTotale, wuInternoZfEsterno: wuInternoZfEsterno, letturaBase: letturaBase, viewSu: viewSu, zfVuotoGiorno: zfVuotoGiorno, wuBirth: wuBirth, giornoOra: giornoOra, oraria: oraria, giornaliera: giornaliera, testo: testo, hourGZ: hourGZ, juOraria: juOraria, juGiornaliera: juGiornaliera };
+  var API = { lettura: lettura, flussoQi: flussoQi, yongShen: yongShen, azioniYS: azioniYS, bilanciaCarta: bilanciaCarta, cartaDi: cartaDi, unito: unito, unitoCascata: unitoCascata, bilancia: bilancia, oreCarta: oreCarta, fanYinTotale: fanYinTotale, wuInternoZfEsterno: wuInternoZfEsterno, letturaBase: letturaBase, viewSu: viewSu, zfVuotoGiorno: zfVuotoGiorno, wuBirth: wuBirth, giornoOra: giornoOra, oraria: oraria, giornaliera: giornaliera, testo: testo, hourGZ: hourGZ, juOraria: juOraria, juGiornaliera: juGiornaliera };
   W.XKDGQimen = API;
   if (typeof module !== 'undefined') module.exports = API;
 })();
