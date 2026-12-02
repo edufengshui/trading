@@ -309,6 +309,13 @@
           if (portaRamo && WHc[stB] === dZc.tiH) { o.portaCombinaZF = true; o.portaCombinaZFMotivo = BR[i] + ' portato nel palazzo dello ZF si porta appresso ' + stB + ', che si combina con ' + dZc.tiH + ': push allo ZF, segue'; if (pty && CTL[PEL[pc]] === PEL[pty]) o.portaCombinaZFctl = true; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
+      // Edu 02/12/2026 (USDJPY 21/12/2023: "Ji Wei che tecnicamente dovrebbe opporsi a Chou non puo' farlo perche' Chou invernale e' troppo forte";
+      // confermato da GBPUSD 09/12/2025: giorno Ren Zi nel mese Zi, l'ora Bing Wu del ponte va contro). Regola generale per tutte le forme:
+      // il ramo dell'ora clashato dal ramo del giorno della stagione del mese -> l'ora e' bloccata e non agisce (bloccataStagione).
+      // bloccataMese = PROVA DI CLAUDE (non dettata): il ramo dell'ora clashato dal ramo del mese.
+      { var STGo = ['亥子丑', '寅卯辰', '巳午未', '申酉戌'].filter(function (g) { return g.indexOf(c.mese[1]) >= 0; })[0] || '';
+        if (clash(c.giorno[1], BR[i]) && STGo.indexOf(c.giorno[1]) >= 0) o.bloccataStagione = true;
+        if (clash(c.mese[1], BR[i])) o.bloccataMese = true; }
       L.push(o); }
     return L; }
   // barre GMT della giornata di trading (00..20) che cadono in ogni ramo: 子 23-01 -> solo 00
