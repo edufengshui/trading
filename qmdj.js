@@ -351,7 +351,7 @@
       // palazzo: se il pilastro dell'ora e' compatto li' (il suo ramo e' un ramo del palazzo) e il ramo del giorno clasha o punisce (刑) un ramo
       // del palazzo, vince l'ora: non segue. Solo nel DsHs. QMDJ_STESSO_INTERO=false spegne. Lo specchio (giorno compatto, ora colpita: segue)
       // e' una PROVA DI CLAUDE, spenta: QMDJ_STESSO_SPECCHIO=true.
-      if (c._sis !== 'zfty' && W.QMDJ_STESSO_INTERO !== false) {
+      if (c._sis !== 'zfty' && W.QMDJ_STESSO_INTERO !== false && c.giorno[0] !== c.pilastro[0]) {   // solo con DS e HS steli diversi, come nella carta di Edu (USDJPY 11/03/2026: stesso Gui, sbagliava)
         var XG = { '子':'卯','卯':'子','寅':'巳','巳':'申','申':'寅','丑':'戌','戌':'未','未':'丑','辰':'辰','午':'午','酉':'酉','亥':'亥' };
         var colpisce = function (x) { return PBR[a].split('').some(function (y) { return Math.abs(BR.indexOf(x) - BR.indexOf(y)) === 6 || XG[x] === y || XG[y] === x; }); };
         var intero = function (gz) { return PBR[a].indexOf(gz[1]) >= 0; };
