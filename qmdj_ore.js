@@ -185,7 +185,12 @@
         // Dui col DS e l'HS): "Quindi Xin Chou attiva il commander che genera il TY". attivaCmdGeneraTY: lo stelo dell'ora e' lo stelo
         // del Commander nel cielo del palazzo dello ZF, il ramo dell'ora e' un ramo di quel palazzo, e lo ZF genera il TY: l'ora accende
         // il Commander, che versa nel TY (non segue). Solo indicazione: non decide niente.
-        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty]) { o.attivaCmdGeneraTY = true;
+        // Edu 02/12/2026 (EURJPY 30/10/2025, Ren Yin 73 pip con il trend, Qian del TY tutto vuoto coi vuoti del giorno): "Il TY e' vuoto e Ren Yin
+        // e' compatto con lo ZF". Col TY vuoto (vuoti del giorno, regola del di pan) il qi non passa al TY: l'ora compatta nello ZF lo rafforza,
+        // segue (attivaCmdTYvuoto). La forma "non segue" vale solo col TY non vuoto.
+        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && palVuoto(c, pty, vuotiDi(c.giorno))) { o.attivaCmdTYvuoto = true;
+          o.attivaCmdTYvuotoMotivo = stB + BR[i] + ' compatta con lo ZF, il TY e\' vuoto: segue'; }
+        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && !palVuoto(c, pty, vuotiDi(c.giorno))) { o.attivaCmdGeneraTY = true;
           o.attivaCmdGeneraTYMotivo = stB + BR[i] + ' attiva il Commander nel suo palazzo, e lo ZF genera il TY: non segue'; }
         // Edu 01/12/2026 (stessa carta, ora dopo, Ren Yin 03-05 GMT 24 pip CON il trend; Ren nel di pan di Gen sotto lo ZF, Yin ramo di Gen):
         // "Xin e' lo stelo del Tien Pan quindi e' attivo. Ren Yin invece e' passivo tiene a se' e richiama". richiamaCmd: lo stelo dell'ora
