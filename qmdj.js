@@ -345,7 +345,20 @@
     var r = { palGiorno: a, palOra: b, forzaGiorno: a && f(a), forzaOra: b && f(b), segue: null, motivo: '' };
     r.palCmd = trovaC();
     if (!a || !b) { r.motivo = 'palazzo non trovato'; return r; }
-    if (a === b) { r.motivo = 'stesso palazzo: fermo'; return r; }
+    if (a === b) {
+      // Edu 02/12/2026 (EURJPY 06/10/2026, fu yin, DS Gui Chou e HS Geng Shen tutti e due in Kun, 87 pip contro il trend): "Il DS e' autopunito
+      // dal suo stesso ramo, mentre l'ora Geng Shen al contrario e' compatta su Kun. Basta questo a capire chi vince". DS e HS nello stesso
+      // palazzo: se il pilastro dell'ora e' compatto li' (il suo ramo e' un ramo del palazzo) e il ramo del giorno clasha o punisce (刑) un ramo
+      // del palazzo, vince l'ora: non segue. Solo nel DsHs. QMDJ_STESSO_INTERO=false spegne. Lo specchio (giorno compatto, ora colpita: segue)
+      // e' una PROVA DI CLAUDE, spenta: QMDJ_STESSO_SPECCHIO=true.
+      if (c._sis !== 'zfty' && W.QMDJ_STESSO_INTERO !== false) {
+        var XG = { '子':'卯','卯':'子','寅':'巳','巳':'申','申':'寅','丑':'戌','戌':'未','未':'丑','辰':'辰','午':'午','酉':'酉','亥':'亥' };
+        var colpisce = function (x) { return PBR[a].split('').some(function (y) { return Math.abs(BR.indexOf(x) - BR.indexOf(y)) === 6 || XG[x] === y || XG[y] === x; }); };
+        var intero = function (gz) { return PBR[a].indexOf(gz[1]) >= 0; };
+        if (intero(c.pilastro) && colpisce(c.giorno[1]) && !intero(c.giorno)) { r.segue = false; r.motivo = 'DS e HS nello stesso palazzo: il giorno ' + c.giorno + ' e\' colpito dal suo ramo, l\'ora ' + c.pilastro + ' e\' compatta: vince l\'ora'; return r; }
+        if (W.QMDJ_STESSO_SPECCHIO === true && intero(c.giorno) && colpisce(c.pilastro[1]) && !intero(c.pilastro)) { r.segue = true; r.motivo = 'DS e HS nello stesso palazzo: l\'ora ' + c.pilastro + ' e\' colpita dal suo ramo, il giorno ' + c.giorno + ' e\' compatto: vince il giorno'; return r; }
+      }
+      r.motivo = 'stesso palazzo: fermo'; return r; }
     var x = PEL[a], y = PEL[b], sa = r.forzaGiorno, sb = r.forzaOra, w;
     if (x === y) { r.motivo = 'stesso elemento: fermo'; return r; }
     // Regola del Dun (Edu 25/10/2026): Kan Gen Zhen Xun (1 8 3 4) e Li Kun Dui Qian (9 2 7 6) sono le due sezioni; DS e HS nella stessa

@@ -237,6 +237,14 @@
         // interno lo riempie), e il palazzo dello ZF dello stesso elemento del mese (molto timely). Solo indicazione: non decide niente.
         if (OPP[pc] && [c.palaces[OPP[pc]].tiH, c.palaces[OPP[pc]].ti2H].indexOf(stB) >= 0 && !palVuoto(c, OPP[pc], vuotiDi(c.giorno)) && PEL[pc] === BEL[c.mese[1]]) {
           o.sollecitaZF = true; o.sollecitaZFMotivo = stB + ' dal palazzo di fronte clasha lo ZF, che e\' molto timely: lo sollecita, segue'; }
+        // Edu 02/12/2026 (EURJPY 06/10/2026, fu yin, DS Gui Chou e HS Geng Shen in Kun; Bing Chen 07-09 GMT 54 pip contro il trend): "L'ora Bing
+        // genera Kun e favorisce chi e' intero la' dentro". generaIntero: DS e HS nello stesso palazzo Q, l'HS compatto li' (ramo dell'ora della
+        // carta ramo di Q) e il giorno no; lo stelo dell'ora sta nel cielo di un palazzo che genera Q: rafforza l'ora, non segue. Solo indicazione.
+        { var palSt = function (st) { for (var q = 1; q <= 9; q++) if (q !== 5) { var d = c.palaces[q]; if ([d.tiH, d.ti2H].indexOf(st) >= 0) return q; } return null; };
+          var qD = palSt(stemVisibile(c.giorno)), qH = palSt(stemVisibile(c.pilastro));
+          if (qD && qD === qH && PB[qD].indexOf(c.pilastro[1]) >= 0 && PB[qD].indexOf(c.giorno[1]) < 0) {
+            for (var qG = 1; qG <= 9; qG++) { if (qG === 5 || qG === qD) continue; var dG = c.palaces[qG];
+              if ([dG.tiH, dG.ti2H].indexOf(stB) >= 0 && GEN[PEL[qG]] === PEL[qD]) { o.generaIntero = true; o.generaInteroMotivo = stB + ' genera il palazzo dove l\'ora e\' intera e il giorno no: non segue'; } } } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
