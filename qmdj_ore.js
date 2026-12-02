@@ -82,8 +82,14 @@
   // Edu 01/12/2026: non esiste "vuoto a meta'". Palazzo a due rami con un solo ramo vuoto: e' vuoto (tutto) solo se lo stelo del di pan
   // ha la polarita' (yin/yang) del ramo vuoto. QMDJ_ORE_VUOTO_DIPAN=false rimette "basta un ramo".
   function palVuoto(c, p, v) { var d = PB[p].split('').filter(function (b) { return v.indexOf(b) >= 0; });
-    if (!d.length) return false; if (d.length === PB[p].length || W.QMDJ_ORE_VUOTO_DIPAN === false) return true;
+    if (!d.length) return false;
+    // Edu 25/10 e 27/10/2026, ripetuto il 02/12/2026 (EURJPY 29/09, Zhen): "un palazzo con un clash interno non e' mai vuoto" (gia' acceso in
+    // qmdj.js per ZFTY e DsHs con QMDJ_CLASH_PIENO). Qui anche per le ore: QMDJ_ORE_CLASH_PIENO=false spegne.
+    if (W.QMDJ_ORE_CLASH_PIENO !== false && clashInt(c, p)) return false;
+    if (d.length === PB[p].length || W.QMDJ_ORE_VUOTO_DIPAN === false) return true;
     return ('甲丙戊庚壬'.indexOf(c.palaces[p].diH) >= 0) === ('子寅辰午申戌'.indexOf(d[0]) >= 0); }
+  var STCL = { '甲': '庚', '庚': '甲', '乙': '辛', '辛': '乙', '丙': '壬', '壬': '丙', '丁': '癸', '癸': '丁' };
+  function clashInt(c, p) { var t = c.palaces[p].tiH, e = c.palaces[p].diH; return STCL[t] === e || !!(YIR[t] && YIR[e] && clash(YIR[t], YIR[e])); }
   function vuotoP(c, p) { return palVuoto(c, p, vuotiDi(c.pilastro)); }
   // ore(carta, segue): segue = verdetto della carta (true / false / null) dai metodi QMDJ.
   // Edu 29/10/2026 (USDJPY 10/09, AUDUSD 10/09): "l'ora del Commander crea il movimento; la direzione la da' la carta:
@@ -209,6 +215,12 @@
           if ([dP.tiH, dP.ti2H].indexOf(stB) >= 0 && PB[qP].indexOf(BR[i]) >= 0 && GEN[PEL[qP]] === PEL[pc]) {
             o.attivaPonteZFlargo = true;
             if (pty && GEN[PEL[pty]] === PEL[qP]) { o.attivaPonteZF = true; o.attivaPonteZFMotivo = stB + BR[i] + ' completa nel palazzo ponte (' + qP + '), generato dal TY e che genera lo ZF: segue'; } } }
+        // Edu 02/12/2026 (EURJPY 29/09/2026, Ren Chen 07-09 GMT 32 pip con il trend; ZF in Dui nel mese You): "Ren dal palazzo Zhen che non e' vuoto
+        // a causa del Clash interno, clasha lo ZF su Dui ma poiche' lo ZF sta in un palazzo molto timely l'effetto e' di sollecitare lo ZF ancora di
+        // piu'". sollecitaZF: lo stelo dell'ora nel cielo del palazzo di fronte allo ZF, quel palazzo non vuoto coi vuoti del giorno (un clash
+        // interno lo riempie), e il palazzo dello ZF dello stesso elemento del mese (molto timely). Solo indicazione: non decide niente.
+        if (OPP[pc] && [c.palaces[OPP[pc]].tiH, c.palaces[OPP[pc]].ti2H].indexOf(stB) >= 0 && !palVuoto(c, OPP[pc], vuotiDi(c.giorno)) && PEL[pc] === BEL[c.mese[1]]) {
+          o.sollecitaZF = true; o.sollecitaZFMotivo = stB + ' dal palazzo di fronte clasha lo ZF, che e\' molto timely: lo sollecita, segue'; }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
