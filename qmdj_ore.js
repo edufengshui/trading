@@ -356,7 +356,11 @@
         // palazzo del TY e lo stelo dell'ora porta lo stesso ramo (六仪): l'ora vive nel TY e lo accende; con lo ZF che genera il TY: non segue.
         if (pty && pty !== pc && GEN[PEL[pc]] === PEL[pty]) { var dTn = c.palaces[pty];
           var nelTY = (PB[STARHOME[dTn.star]] || '').indexOf(BR[i]) >= 0 || (PB[DOORHOME[dTn.doorName || dTn.door]] || '').indexOf(BR[i]) >= 0;
-          if (nelTY && YIR[stB] === BR[i]) { o.oraNelTY = true; o.oraNelTYMotivo = stB + BR[i] + ' vive nel palazzo del TY (porta o stella col ramo ' + BR[i] + ', e ' + stB + ' lo porta): accende il TY, non segue'; } }
+          // Edu 28/10/2026 (GBPUSD e USDCHF 14/10/2026, ora Jia Wu: Jia nascosto sotto Xin col Commander, Wu nella stella Hero del palazzo dello
+          // ZF): e' l'ora propria del Commander, "il trend accelera" nel verso che la carta gia' mostra. Allora l'ora sta con lo ZF, non vive nel
+          // palazzo del TY: oraNelTY non agisce (EURJPY 14/10/2026, stessa carta, Jia Wu 47 con). QMDJ_ORE_NELTY_CMD=false spegne.
+          var cmdPropria = W.QMDJ_ORE_NELTY_CMD !== false && o.forma === 'identica';
+          if (nelTY && YIR[stB] === BR[i] && !cmdPropria) { o.oraNelTY = true; o.oraNelTYMotivo = stB + BR[i] + ' vive nel palazzo del TY (porta o stella col ramo ' + BR[i] + ', e ' + stB + ' lo porta): accende il TY, non segue'; } }
         // Edu 02/12/2026 (GBPUSD 25/11/2025, trend SHORT, 60 contro; ZF in Kan, Gen (terra) col DS Wu e Xin, stella Rice che contiene Wei; Ji Wei 44
         // contro, Xin You 34 contro, Ren Xu 46 con): "Wei e' contenuto dentro Rice in Gen, nello stesso palazzo c'e' lo stelo del giorno Wu e lo stelo
         // dell'ora che continua ad andare contro il trend: Xin You. Quindi e' questo Gen attivato tre volte ad impedire la vittoria dello ZF. Un
