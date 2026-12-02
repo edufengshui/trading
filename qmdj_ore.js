@@ -78,6 +78,10 @@
   function vuotiDi(gz) { var i = 0; for (var k = 0; k < 60; k++) if (ST[k % 10] === gz[0] && BR[k % 12] === gz[1]) i = k; var s = Math.floor(i / 10) * 10; return [BR[(s + 10) % 12], BR[(s + 11) % 12]]; }
   var BEL = { '子': 'acqua', '亥': 'acqua', '寅': 'legno', '卯': 'legno', '巳': 'fuoco', '午': 'fuoco', '申': 'metallo', '酉': 'metallo', '辰': 'terra', '戌': 'terra', '丑': 'terra', '未': 'terra' };
   var CTL = { legno: 'terra', terra: 'acqua', acqua: 'fuoco', fuoco: 'metallo', metallo: 'legno' };
+  // Edu 02/12/2026 (GBPUSD 09/12/2025): "Il TY e' vuoto ma il palazzo e' molto timely" -> un palazzo molto timely (stesso elemento del mese
+  // o generato dal mese o dalla sua stagione) non conta come vuoto per il TY.
+  function tyTimelyForte(c, p) { var me = BEL[c.mese[1]], pe = PEL[p], SG = { '寅':'legno','卯':'legno','辰':'legno','巳':'fuoco','午':'fuoco','未':'fuoco','申':'metallo','酉':'metallo','戌':'metallo','亥':'acqua','子':'acqua','丑':'acqua' }[c.mese[1]];
+    return pe === me || GEN[me] === pe || pe === SG || GEN[SG] === pe; }
   function untimely(c, p) { var me = BEL[c.mese[1]], pe = PEL[p]; return CTL[me] === pe || CTL[pe] === me; }
   // Edu 01/12/2026: non esiste "vuoto a meta'". Palazzo a due rami con un solo ramo vuoto: e' vuoto (tutto) solo se lo stelo del di pan
   // ha la polarita' (yin/yang) del ramo vuoto. QMDJ_ORE_VUOTO_DIPAN=false rimette "basta un ramo".
@@ -188,7 +192,7 @@
         // Edu 02/12/2026 (EURJPY 30/10/2025, Ren Yin 73 pip con il trend, Qian del TY tutto vuoto coi vuoti del giorno): "Il TY e' vuoto e Ren Yin
         // e' compatto con lo ZF". Col TY vuoto (vuoti del giorno, regola del di pan) il qi non passa al TY: l'ora compatta nello ZF lo rafforza,
         // segue (attivaCmdTYvuoto). La forma "non segue" vale solo col TY non vuoto.
-        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && palVuoto(c, pty, vuotiDi(c.giorno))) { o.attivaCmdTYvuoto = true;
+        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && palVuoto(c, pty, vuotiDi(c.giorno)) && !tyTimelyForte(c, pty)) { o.attivaCmdTYvuoto = true;
           o.attivaCmdTYvuotoMotivo = stB + BR[i] + ' compatta con lo ZF, il TY e\' vuoto: segue'; }
         // Edu 02/12/2026 (GBPUSD 28/04/2025, mese Chen, TY in Dui; Ren Yin 27 con, giornata 146 con): "Doveva seguire ma Dui e' debole nel mese Chen
         // e il Giorno Ding Mao lo colpisce da un forte Zhen. A finire la storia c'e' l'ora Ren Yin che rende lo ZF potente". Il TY debole nel mese
@@ -196,10 +200,10 @@
         // (attivaCmdTYdebole). La forma "non segue" vale solo col TY non vuoto e non debole.
         var STG = { '寅':'legno','卯':'legno','辰':'legno','巳':'fuoco','午':'fuoco','未':'fuoco','申':'metallo','酉':'metallo','戌':'metallo','亥':'acqua','子':'acqua','丑':'acqua' };
         var tyDeb = !!(pty && (untimely(c, pty) || CTL[STG[c.mese[1]]] === PEL[pty] || CTL[PEL[pty]] === STG[c.mese[1]]));
-        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && !palVuoto(c, pty, vuotiDi(c.giorno)) && tyDeb) {
+        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && (!palVuoto(c, pty, vuotiDi(c.giorno)) || tyTimelyForte(c, pty)) && tyDeb) {
           o.attivaCmdTYdebole = true; o.attivaCmdTYdeboleMotivo = stB + BR[i] + ' rende lo ZF potente, il TY e\' debole nel mese: segue';
           if (PB[pty].split('').some(function (y) { return clash(y, c.giorno[1]); })) o.attivaCmdTYdeboleColpito = true; }
-        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && !palVuoto(c, pty, vuotiDi(c.giorno)) && !tyDeb) { o.attivaCmdGeneraTY = true;
+        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && (!palVuoto(c, pty, vuotiDi(c.giorno)) || tyTimelyForte(c, pty)) && !tyDeb) { o.attivaCmdGeneraTY = true;
           o.attivaCmdGeneraTYMotivo = stB + BR[i] + ' attiva il Commander nel suo palazzo, e lo ZF genera il TY: non segue'; }
         // Edu 01/12/2026 (stessa carta, ora dopo, Ren Yin 03-05 GMT 24 pip CON il trend; Ren nel di pan di Gen sotto lo ZF, Yin ramo di Gen):
         // "Xin e' lo stelo del Tien Pan quindi e' attivo. Ren Yin invece e' passivo tiene a se' e richiama". richiamaCmd: lo stelo dell'ora
@@ -307,6 +311,13 @@
         { var dZc = c.palaces[pc], WHc = { '甲':'己','己':'甲','乙':'庚','庚':'乙','丙':'辛','辛':'丙','丁':'壬','壬':'丁','戊':'癸','癸':'戊' };
           var portaRamo = (PB[STARHOME[dZc.star]] || '').indexOf(BR[i]) >= 0 || (PB[DOORHOME[dZc.doorName || dZc.door]] || '').indexOf(BR[i]) >= 0;
           if (portaRamo && WHc[stB] === dZc.tiH) { o.portaCombinaZF = true; o.portaCombinaZFMotivo = BR[i] + ' portato nel palazzo dello ZF si porta appresso ' + stB + ', che si combina con ' + dZc.tiH + ': push allo ZF, segue'; if (pty && CTL[PEL[pc]] === PEL[pty]) o.portaCombinaZFctl = true; } }
+        // Edu 02/12/2026 (GBPUSD 09/12/2025, trend LONG, 28 contro; ZF in Kun con Xin, Hero in Gen di fronte; Bing Wu 11-13 GMT contro): "Lo ZF fa un
+        // autoclash con Wu contenuto dentro Hero nel palazzo opposto e Bing che da li' clasha e combina con Xin". colpisceZFopposto: il ramo
+        // dell'ora e' contenuto nella stella o nella porta del palazzo di fronte allo ZF e si porta appresso lo stelo dell'ora, che si combina
+        // (五合) con lo stelo del Commander: lo ZF e' clashato e legato, non segue. (Lo specchio di portaCombinaZF, dove il ramo sta nello ZF.)
+        if (OPP[pc]) { var dOp = c.palaces[OPP[pc]], WHo = { '甲':'己','己':'甲','乙':'庚','庚':'乙','丙':'辛','辛':'丙','丁':'壬','壬':'丁','戊':'癸','癸':'戊' };
+          var portaOp = (PB[STARHOME[dOp.star]] || '').indexOf(BR[i]) >= 0 || (PB[DOORHOME[dOp.doorName || dOp.door]] || '').indexOf(BR[i]) >= 0;
+          if (portaOp && WHo[stB] === c.palaces[pc].tiH) { o.colpisceZFopposto = true; o.colpisceZFoppostoMotivo = BR[i] + ' portato nel palazzo di fronte allo ZF, con ' + stB + ' che clasha e si combina con ' + c.palaces[pc].tiH + ': lo ZF e\' legato, non segue'; if (pty && CTL[PEL[pty]] === PEL[pc]) o.colpisceZFoppostoCtl = true; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       // Edu 02/12/2026 (USDJPY 21/12/2023: "Ji Wei che tecnicamente dovrebbe opporsi a Chou non puo' farlo perche' Chou invernale e' troppo forte";
