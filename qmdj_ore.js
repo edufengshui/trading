@@ -245,6 +245,11 @@
           if (qD && qD === qH && PB[qD].indexOf(c.pilastro[1]) >= 0 && PB[qD].indexOf(c.giorno[1]) < 0) {
             for (var qG = 1; qG <= 9; qG++) { if (qG === 5 || qG === qD) continue; var dG = c.palaces[qG];
               if ([dG.tiH, dG.ti2H].indexOf(stB) >= 0 && GEN[PEL[qG]] === PEL[qD]) { o.generaIntero = true; o.generaInteroMotivo = stB + ' genera il palazzo dove l\'ora e\' intera e il giorno no: non segue'; } } } }
+        // Edu 02/12/2026 (USDJPY 11/03/2026, trend LONG, 72 con; ZF in Qian, TY Heart in Gen; Bing Chen 07-09 GMT 39 pip con il trend, Bing nel
+        // cielo di Xun e Chen ramo di Xun, di fronte allo ZF): "TY genera ZF e Bing Chen semplicemente lo stimola". stimolaZF: ora completa nel
+        // palazzo di fronte allo ZF (stelo nel cielo, ramo ramo del palazzo) e il TY genera lo ZF: segue. Solo indicazione: non decide niente.
+        if (pty && pty !== pc && OPP[pc] && [c.palaces[OPP[pc]].tiH, c.palaces[OPP[pc]].ti2H].indexOf(stB) >= 0 && PB[OPP[pc]].indexOf(BR[i]) >= 0 && GEN[PEL[pty]] === PEL[pc]) {
+          o.stimolaZF = true; o.stimolaZFMotivo = stB + BR[i] + ' completa di fronte allo ZF, che il TY genera: lo stimola, segue'; }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
