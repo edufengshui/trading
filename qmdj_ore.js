@@ -221,7 +221,16 @@
         // Solo indicazione: non decide niente.
         if (pty && pty !== pc) for (var qQ = 1; qQ <= 9; qQ++) { if (qQ === 5 || qQ === pc || qQ === pty) continue; var dQ = c.palaces[qQ];
           if ([dQ.tiH, dQ.ti2H].indexOf(stB) >= 0 && PB[qQ].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[qQ] && GEN[PEL[qQ]] === PEL[pty]) {
-            o.attivaPonteTY = true; o.attivaPonteTYMotivo = stB + BR[i] + ' completa nel palazzo ponte (' + qQ + '), generato dallo ZF e che genera il TY: fa vincere il TY, non segue'; } }
+            o.attivaPonteTYlargo = true;
+            // Edu 02/12/2026 (USDJPY 21/12/2023, stessa carta di USDCHF 01/10/2026, mese Zi, va con il trend 143 pip): "La carta e' la stessa ma
+            // il tempo e' diverso. In quest'ultima l'acqua e' fortissima quindi il TY e' debole. [...] Ji Wei che tecnicamente dovrebbe opporsi a
+            // Chou non puo' farlo perche' Chou invernale e' troppo forte". Il ponte fa vincere il TY solo se 1) il TY e' forte nel mese (stesso
+            // elemento del mese o generato dal mese) e 2) il ramo dell'ora non e' clashato dal ramo del giorno della stagione del mese.
+            var meE = BEL[c.mese[1]], tyForte = PEL[pty] === meE || GEN[meE] === PEL[pty];
+            var STAG = ['亥子丑', '寅卯辰', '巳午未', '申酉戌'], stagM = STAG.filter(function (g) { return g.indexOf(c.mese[1]) >= 0; })[0] || '';
+            var oraBloccata = clash(c.giorno[1], BR[i]) && stagM.indexOf(c.giorno[1]) >= 0;
+            if (oraBloccata) o.oraBloccataGiorno = true;
+            if (tyForte && !oraBloccata) { o.attivaPonteTY = true; o.attivaPonteTYMotivo = stB + BR[i] + ' completa nel palazzo ponte (' + qQ + '), generato dallo ZF e che genera il TY forte nel mese: fa vincere il TY, non segue'; } } }
         // Edu 02/12/2026 (EURJPY 29/09/2026, Ren Chen 07-09 GMT 32 pip con il trend; ZF in Dui nel mese You): "Ren dal palazzo Zhen che non e' vuoto
         // a causa del Clash interno, clasha lo ZF su Dui ma poiche' lo ZF sta in un palazzo molto timely l'effetto e' di sollecitare lo ZF ancora di
         // piu'". sollecitaZF: lo stelo dell'ora nel cielo del palazzo di fronte allo ZF, quel palazzo non vuoto coi vuoti del giorno (un clash
