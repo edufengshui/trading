@@ -201,6 +201,14 @@
             o.cmdLegatoAttivaTY = true; o.cmdLegatoAttivaTYMotivo = 'il Commander ' + dL.tiH + ' e\' legato a ' + socioL + ' nel suo palazzo; ' + BR[i] + ' clasha il palazzo del TY e lo attiva: non segue';
             // PROVA DI CLAUDE (non dettata): lo stelo dell'ora e' nel cielo di un palazzo (attivo) e non e' lo stelo del Commander legato.
             if (stB !== dL.tiH && [1,2,3,4,6,7,8,9].some(function (q) { var d = c.palaces[q]; return [d.tiH, d.ti2H].indexOf(stB) >= 0; })) o.cmdLegatoAttivaTYattivo = true; } }
+        // Edu 02/12/2026 (EURJPY 29/09/2026, trend SHORT, 51 con; Bing Shen 15-17 GMT 54 pip con il trend; ZF in Dui, TY in Li legato da Ding-Ren,
+        // DS Bing nel cielo di Kun): "l'ora Bing Shen e' perfetta, Kun fa da ponte e genera lo ZF ancora di piu'". attivaPonteZF: lo stelo dell'ora
+        // nel cielo di un palazzo P e il ramo dell'ora ramo di P (ora completa in P), con il TY che genera P e P che genera lo ZF (P = ponte).
+        // attivaPonteZFlargo = PROVA DI CLAUDE (non dettata): senza la condizione sul TY. Solo indicazioni: non decidono niente.
+        for (var qP = 1; qP <= 9; qP++) { if (qP === 5 || qP === pc || qP === pty) continue; var dP = c.palaces[qP];
+          if ([dP.tiH, dP.ti2H].indexOf(stB) >= 0 && PB[qP].indexOf(BR[i]) >= 0 && GEN[PEL[qP]] === PEL[pc]) {
+            o.attivaPonteZFlargo = true;
+            if (pty && GEN[PEL[pty]] === PEL[qP]) { o.attivaPonteZF = true; o.attivaPonteZFMotivo = stB + BR[i] + ' completa nel palazzo ponte (' + qP + '), generato dal TY e che genera lo ZF: segue'; } } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
