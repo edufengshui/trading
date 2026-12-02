@@ -1304,7 +1304,7 @@
     if (W.QMDJ_BIL_ORE !== false && c.tipo === 'oraria') { var QOr = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
       var FOR = { attivaPonteZF: [1, 'ponte TY -> ZF'], attivaCmdTYvuoto: [1, 'Commander compatto, TY vuoto'], attivaCmdTYdebole: [1, 'Commander compatto, TY debole'], sollecitaZF: [1, 'ZF timely sollecitato'],
         richiamaCmd: [1, 'stelo passivo richiama'], stimolaZF: [1, 'ZF stimolato da fronte'], colpiscePonteTY: [1, 'ponte View colpito'], autoTYgenera: [1, 'autoclash del TY che genera lo ZF'],
-        eliminaCmd: [-1, 'Commander eliminato'], cmdLegatoAttivaTY: [-1, 'Commander legato, TY attivato'], attivaCmdGeneraTY: [-1, 'Commander attivo genera il TY'], attivaPonteTY: [-1, 'ponte ZF -> TY'],
+        eliminaCmd: [-1, 'Commander eliminato'], clashaZFView: [-1, 'ora compatta con View clasha lo ZF'], cmdLegatoAttivaTY: [-1, 'Commander legato, TY attivato'], attivaCmdGeneraTY: [-1, 'Commander attivo genera il TY'], attivaPonteTY: [-1, 'ponte ZF -> TY'],
         generaIntero: [-1, 'ora che genera chi e\' intero'], drenaZFgiornoMese: [-1, 'palazzo del mese che drena lo ZF'], portatoZF: [-1, 'ZF cede al TY'] };
       var OQ = null; try { OQ = QOr && QOr.ore ? QOr.ore(c, null) : null; } catch (e) { OQ = null; }
       if (OQ) { var vO = 0, visO = {}, nomi = []; for (var hO = 1; hO <= 9; hO++) { var oO = OQ[hO]; if (!oO) continue;

@@ -293,6 +293,13 @@
             if (attiva(qO, stB, BR[i])) { o.drenaZF = true; o.drenaZFMotivo = stB + BR[i] + ' attiva ' + qO + ', che lo ZF genera: lo ZF perde energia, non segue';
               var gS = stemVisibile(c.giorno), gB = c.giorno[1], oQ = OPP[qO];
               if ((stInP(qO, gS) && ramiP(qO).indexOf(gB) >= 0) || (oQ && ((stInP(qO, gS) && ramiP(oQ).indexOf(gB) >= 0) || (stInP(oQ, gS) && ramiP(qO).indexOf(gB) >= 0)))) { o.drenaZFgiorno = true; if (PB[qO].indexOf(c.mese[1]) >= 0) o.drenaZFgiornoMese = true; } } } }
+        // Edu 02/12/2026 (USDJPY 28/01/2026, trend SHORT, 96 contro; ZF in Gen controlla il TY in Kan; Bing Shen 15-17 GMT 83 contro): "L'ora Bing
+        // Shen, compatto su Kun con View clasha lo ZF che non riesce piu' a controllare il TY". clashaZFView: ora compatta (stelo nel cielo, ramo
+        // del palazzo) nel palazzo di fronte allo ZF, dove sta View, e lo ZF controlla il TY: non segue. Toglie sollecitaZF nella stessa ora.
+        // clashaZFcompatta = PROVA DI CLAUDE (non dettata): lo stesso senza View.
+        if (pty && pty !== pc && OPP[pc] && [c.palaces[OPP[pc]].tiH, c.palaces[OPP[pc]].ti2H].indexOf(stB) >= 0 && PB[OPP[pc]].indexOf(BR[i]) >= 0 && CTL[PEL[pc]] === PEL[pty]) {
+          o.clashaZFcompatta = true;
+          if ((c.palaces[OPP[pc]].doorName || c.palaces[OPP[pc]].door) === 'View') { o.clashaZFView = true; o.clashaZFViewMotivo = stB + BR[i] + ' compatta con View di fronte allo ZF: lo clasha, lo ZF non controlla piu\' il TY, non segue'; o.sollecitaZF = false; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
