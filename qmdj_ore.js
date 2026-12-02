@@ -300,6 +300,13 @@
         if (pty && pty !== pc && OPP[pc] && [c.palaces[OPP[pc]].tiH, c.palaces[OPP[pc]].ti2H].indexOf(stB) >= 0 && PB[OPP[pc]].indexOf(BR[i]) >= 0 && CTL[PEL[pc]] === PEL[pty]) {
           o.clashaZFcompatta = true;
           if ((c.palaces[OPP[pc]].doorName || c.palaces[OPP[pc]].door) === 'View') { o.clashaZFView = true; o.clashaZFViewMotivo = stB + BR[i] + ' compatta con View di fronte allo ZF: lo clasha, lo ZF non controlla piu\' il TY, non segue'; o.sollecitaZF = false; } }
+        // Edu 02/12/2026 (EURJPY 03/07/2025, trend LONG, 105 con; ZF in Kan molto untimely d'estate, stella Hero, Xin nel cielo; Bing Wu 11-13 GMT
+        // 58 con): "nell'ora Bing Wu lo ZF si accende perche' Hero contiene il ramo Wu e 'si porta appresso' Bing che si combina con Xin. Questo crea
+        // un legame forte che da' un push favorevole allo ZF per vincere". portaCombinaZF: il ramo dell'ora e' contenuto nella stella o nella porta
+        // del palazzo dello ZF e lo stelo dell'ora si combina (五合) con lo stelo del Commander nel cielo di quel palazzo: segue.
+        { var dZc = c.palaces[pc], WHc = { '甲':'己','己':'甲','乙':'庚','庚':'乙','丙':'辛','辛':'丙','丁':'壬','壬':'丁','戊':'癸','癸':'戊' };
+          var portaRamo = (PB[STARHOME[dZc.star]] || '').indexOf(BR[i]) >= 0 || (PB[DOORHOME[dZc.doorName || dZc.door]] || '').indexOf(BR[i]) >= 0;
+          if (portaRamo && WHc[stB] === dZc.tiH) { o.portaCombinaZF = true; o.portaCombinaZFMotivo = BR[i] + ' portato nel palazzo dello ZF si porta appresso ' + stB + ', che si combina con ' + dZc.tiH + ': push allo ZF, segue'; if (pty && CTL[PEL[pc]] === PEL[pty]) o.portaCombinaZFctl = true; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       L.push(o); }
