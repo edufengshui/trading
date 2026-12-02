@@ -274,7 +274,11 @@
         // cielo di Xun e Chen ramo di Xun, di fronte allo ZF): "TY genera ZF e Bing Chen semplicemente lo stimola". stimolaZF: ora completa nel
         // palazzo di fronte allo ZF (stelo nel cielo, ramo ramo del palazzo) e il TY genera lo ZF: segue. Solo indicazione: non decide niente.
         if (pty && pty !== pc && OPP[pc] && [c.palaces[OPP[pc]].tiH, c.palaces[OPP[pc]].ti2H].indexOf(stB) >= 0 && PB[OPP[pc]].indexOf(BR[i]) >= 0 && GEN[PEL[pty]] === PEL[pc]) {
-          o.stimolaZF = true; o.stimolaZFMotivo = stB + BR[i] + ' completa di fronte allo ZF, che il TY genera: lo stimola, segue'; }
+          // Edu (NZDUSD 28/10/2026: "Ding in Chou sta in tomba"), S91 EURJPY 18/09/2026 (Ding Chou 62 contro): lo stelo dell'ora in tomba nel ramo
+          // dell'ora (丁丑 己丑 癸未 丙戌 戊戌 壬辰) non stimola. Sei anni: 17 ore in tomba al 29% nel verso della forma, 61 normali al 56%.
+          // QMDJ_ORE_TOMBA=false spegne. Solo su stimolaZF (le altre forme in tomba: da vedere con carte).
+          if (W.QMDJ_ORE_TOMBA !== false && ['丁丑','己丑','癸未','丙戌','戊戌','壬辰'].indexOf(gz) >= 0) o.stimolaZFtomba = true; else {
+          o.stimolaZF = true; o.stimolaZFMotivo = stB + BR[i] + ' completa di fronte allo ZF, che il TY genera: lo stimola, segue'; } }
         // Edu 02/12/2026 (USDJPY 24/09/2026, trend LONG, 54 con; ZF in Li, TY Hero in Qian, View in Kun che fa da ponte Li -> Kun -> Qian; Xin Mao
         // 05-07 GMT 56 pip con il trend): "Xin Mao hour punished the View door bridge helping the TY". colpiscePonteTY: il palazzo P con la porta
         // View fa da ponte (lo ZF genera P, P genera il TY) e l'ora lo colpisce con un autoclash (vedi sotto). Il ponte non aiuta piu' il TY: segue. colpiscePonteTYlargo = PROVA DI CLAUDE (non dettata): lo stesso con qualunque porta.
