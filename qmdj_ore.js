@@ -215,6 +215,13 @@
           if ([dP.tiH, dP.ti2H].indexOf(stB) >= 0 && PB[qP].indexOf(BR[i]) >= 0 && GEN[PEL[qP]] === PEL[pc]) {
             o.attivaPonteZFlargo = true;
             if (pty && GEN[PEL[pty]] === PEL[qP]) { o.attivaPonteZF = true; o.attivaPonteZFMotivo = stB + BR[i] + ' completa nel palazzo ponte (' + qP + '), generato dal TY e che genera lo ZF: segue'; } } }
+        // Edu 02/12/2026 (USDCHF 01/10/2026, trend LONG, 47 contro; Ji Wei 13-15 GMT 51 pip contro il trend; ZF in Li untimely nel mese You,
+        // TY in Qian con l'HS e View, Ji nel cielo di Kun): "l'ora Ji Wei, compatta su Kun, fa da ponte e fa vincere il TY". attivaPonteTY:
+        // lo specchio di attivaPonteZF. Ora completa in P (stelo nel cielo di P, ramo ramo di P), con lo ZF che genera P e P che genera il TY.
+        // Solo indicazione: non decide niente.
+        if (pty && pty !== pc) for (var qQ = 1; qQ <= 9; qQ++) { if (qQ === 5 || qQ === pc || qQ === pty) continue; var dQ = c.palaces[qQ];
+          if ([dQ.tiH, dQ.ti2H].indexOf(stB) >= 0 && PB[qQ].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[qQ] && GEN[PEL[qQ]] === PEL[pty]) {
+            o.attivaPonteTY = true; o.attivaPonteTYMotivo = stB + BR[i] + ' completa nel palazzo ponte (' + qQ + '), generato dallo ZF e che genera il TY: fa vincere il TY, non segue'; } }
         // Edu 02/12/2026 (EURJPY 29/09/2026, Ren Chen 07-09 GMT 32 pip con il trend; ZF in Dui nel mese You): "Ren dal palazzo Zhen che non e' vuoto
         // a causa del Clash interno, clasha lo ZF su Dui ma poiche' lo ZF sta in un palazzo molto timely l'effetto e' di sollecitare lo ZF ancora di
         // piu'". sollecitaZF: lo stelo dell'ora nel cielo del palazzo di fronte allo ZF, quel palazzo non vuoto coi vuoti del giorno (un clash
