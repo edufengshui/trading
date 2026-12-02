@@ -190,7 +190,16 @@
         // segue (attivaCmdTYvuoto). La forma "non segue" vale solo col TY non vuoto.
         if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && palVuoto(c, pty, vuotiDi(c.giorno))) { o.attivaCmdTYvuoto = true;
           o.attivaCmdTYvuotoMotivo = stB + BR[i] + ' compatta con lo ZF, il TY e\' vuoto: segue'; }
-        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && !palVuoto(c, pty, vuotiDi(c.giorno))) { o.attivaCmdGeneraTY = true;
+        // Edu 02/12/2026 (GBPUSD 28/04/2025, mese Chen, TY in Dui; Ren Yin 27 con, giornata 146 con): "Doveva seguire ma Dui e' debole nel mese Chen
+        // e il Giorno Ding Mao lo colpisce da un forte Zhen. A finire la storia c'e' l'ora Ren Yin che rende lo ZF potente". Il TY debole nel mese
+        // (controllato dal mese o dalla stagione del mese, o li' controlla lui) non riceve: l'ora compatta rende lo ZF potente, segue
+        // (attivaCmdTYdebole). La forma "non segue" vale solo col TY non vuoto e non debole.
+        var STG = { '寅':'legno','卯':'legno','辰':'legno','巳':'fuoco','午':'fuoco','未':'fuoco','申':'metallo','酉':'metallo','戌':'metallo','亥':'acqua','子':'acqua','丑':'acqua' };
+        var tyDeb = !!(pty && (untimely(c, pty) || CTL[STG[c.mese[1]]] === PEL[pty] || CTL[PEL[pty]] === STG[c.mese[1]]));
+        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && !palVuoto(c, pty, vuotiDi(c.giorno)) && tyDeb) {
+          o.attivaCmdTYdebole = true; o.attivaCmdTYdeboleMotivo = stB + BR[i] + ' rende lo ZF potente, il TY e\' debole nel mese: segue';
+          if (PB[pty].split('').some(function (y) { return clash(y, c.giorno[1]); })) o.attivaCmdTYdeboleColpito = true; }
+        if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && !palVuoto(c, pty, vuotiDi(c.giorno)) && !tyDeb) { o.attivaCmdGeneraTY = true;
           o.attivaCmdGeneraTYMotivo = stB + BR[i] + ' attiva il Commander nel suo palazzo, e lo ZF genera il TY: non segue'; }
         // Edu 01/12/2026 (stessa carta, ora dopo, Ren Yin 03-05 GMT 24 pip CON il trend; Ren nel di pan di Gen sotto lo ZF, Yin ramo di Gen):
         // "Xin e' lo stelo del Tien Pan quindi e' attivo. Ren Yin invece e' passivo tiene a se' e richiama". richiamaCmd: lo stelo dell'ora
