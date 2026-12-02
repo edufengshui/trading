@@ -276,9 +276,14 @@
         if (pty && pty !== pc && OPP[pc] && [c.palaces[OPP[pc]].tiH, c.palaces[OPP[pc]].ti2H].indexOf(stB) >= 0 && PB[OPP[pc]].indexOf(BR[i]) >= 0 && GEN[PEL[pty]] === PEL[pc]) {
           // Edu (NZDUSD 28/10/2026: "Ding in Chou sta in tomba"), S91 EURJPY 18/09/2026 (Ding Chou 62 contro): lo stelo dell'ora in tomba nel ramo
           // dell'ora (丁丑 己丑 癸未 丙戌 戊戌 壬辰) non stimola. Sei anni: 17 ore in tomba al 29% nel verso della forma, 61 normali al 56%.
-          // QMDJ_ORE_TOMBA=false spegne. Solo su stimolaZF (le altre forme in tomba: da vedere con carte).
-          if (W.QMDJ_ORE_TOMBA !== false && ['丁丑','己丑','癸未','丙戌','戊戌','壬辰'].indexOf(gz) >= 0) o.stimolaZFtomba = true; else {
-          o.stimolaZF = true; o.stimolaZFMotivo = stB + BR[i] + ' completa di fronte allo ZF, che il TY genera: lo stimola, segue'; } }
+          // PROVA DI CLAUDE, SPENTA dopo la lettura di Edu (vedi attaccaZF): QMDJ_ORE_TOMBA=true la riaccende.
+          if (W.QMDJ_ORE_TOMBA === true && ['丁丑','己丑','癸未','丙戌','戊戌','壬辰'].indexOf(gz) >= 0) o.stimolaZFtomba = true; else {
+          // Edu 02/12/2026 (EURJPY 18/09/2026, Ding Chou 62 contro; ZF in Kun, TY in Li, Ding nel cielo di Gen): "Ding Chou attacca/clasha lo ZF e
+          // assorbe anche le energie del TY su Li per farlo. Questo e' il primo colpo". attaccaZF: l'ora completa nel palazzo di fronte allo ZF, e il
+          // TY genera QUEL palazzo (non solo lo ZF): il palazzo di fronte prende il qi del TY e colpisce lo ZF, non segue. Prende il posto di
+          // stimolaZF (USDJPY 11/03/2026: li' il TY non genera il palazzo di fronte). QMDJ_ORE_ATTACCA=false spegne.
+          if (W.QMDJ_ORE_ATTACCA !== false && GEN[PEL[pty]] === PEL[OPP[pc]]) { o.attaccaZF = true; o.attaccaZFMotivo = stB + BR[i] + ' completa di fronte allo ZF, nutrita dal TY: attacca lo ZF, non segue'; } else {
+          o.stimolaZF = true; o.stimolaZFMotivo = stB + BR[i] + ' completa di fronte allo ZF, che il TY genera: lo stimola, segue'; } } }
         // Edu 02/12/2026 (USDJPY 24/09/2026, trend LONG, 54 con; ZF in Li, TY Hero in Qian, View in Kun che fa da ponte Li -> Kun -> Qian; Xin Mao
         // 05-07 GMT 56 pip con il trend): "Xin Mao hour punished the View door bridge helping the TY". colpiscePonteTY: il palazzo P con la porta
         // View fa da ponte (lo ZF genera P, P genera il TY) e l'ora lo colpisce con un autoclash (vedi sotto). Il ponte non aiuta piu' il TY: segue. colpiscePonteTYlargo = PROVA DI CLAUDE (non dettata): lo stesso con qualunque porta.
@@ -365,6 +370,14 @@
           for (var qA = 1; qA <= 9; qA++) { if (qA === 5 || qA === pc || qA === pty || GEN[PEL[pc]] !== PEL[qA]) continue;
             if ([c.palaces[qA].tiH, c.palaces[qA].ti2H].indexOf(stB) >= 0 && rA(qA).split('').some(function (b) { return clash(b, BR[i]); })) {
               o.drenaZFauto = true; o.drenaZFautoMotivo = stB + BR[i] + ': ' + stB + ' nel cielo di ' + qA + ' e ' + BR[i] + ' clasha un suo ramo, attiva il palazzo che lo ZF genera: non segue'; } } }
+        // Edu 02/12/2026 (EURJPY 18/09/2026, Geng Chen 07-09 GMT 102 contro; Geng col Commander in Kun, porta Shocking e stella Pillar, di casa in
+        // Dui = You): "Il blocco totale dello ZF arriva con l'ora Geng Chen. Geng e' con il Commander ma Chen si combina con You dentro Shocking e
+        // Pillar (doppia combinazione) e rimane bloccato". bloccaZF: lo stelo dell'ora e' lo stelo del Commander nel cielo del palazzo dello ZF e il
+        // ramo dell'ora si combina (六合) col ramo portato dalla porta o dalla stella di quel palazzo: lo ZF resta legato, non segue.
+        // bloccaZFdoppio: la combinazione c'e' con tutte e due (porta e stella), come nella carta.
+        { var dZb = c.palaces[pc], soc = LIUHE[BR[i]], rPb = PB[DOORHOME[dZb.doorName || dZb.door]] || '', rSb = PB[STARHOME[dZb.star]] || '';
+          if (stB === dZb.tiH && (rPb.indexOf(soc) >= 0 || rSb.indexOf(soc) >= 0)) { o.bloccaZF = true; o.bloccaZFdoppio = rPb.indexOf(soc) >= 0 && rSb.indexOf(soc) >= 0;
+            o.bloccaZFMotivo = stB + BR[i] + ': ' + stB + ' col Commander, ' + BR[i] + ' si combina con ' + soc + ' portato ' + (o.bloccaZFdoppio ? 'dalla porta e dalla stella' : (rPb.indexOf(soc) >= 0 ? 'dalla porta' : 'dalla stella')) + ' dello ZF: lo ZF e\' bloccato, non segue'; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       // Edu 02/12/2026 (USDJPY 21/12/2023: "Ji Wei che tecnicamente dovrebbe opporsi a Chou non puo' farlo perche' Chou invernale e' troppo forte";
@@ -378,6 +391,13 @@
       // (vuoti del giorno, regola del di pan) le forme che rafforzano lo ZF non agiscono (zfVuotoGiorno).
       if (pc && palVuoto(c, pc, vuotiDi(c.giorno))) o.zfVuotoGiorno = true;
       L.push(o); }
+    // Edu 02/12/2026 (EURJPY 18/09/2026, Gui Wei 44 con e Jia Shen 51 con dopo il blocco di Geng Chen): "E' solo con Gui Wei e Jia Shen che torna
+    // un po' di liberta' per lo ZF ma il danno era ormai fatto". liberaZF: dopo un'ora che blocca o attacca lo ZF, le ore col ramo nel palazzo dello
+    // ZF lo liberano un po': nelle due ore con il trend, ma la giornata resta quella del colpo (non vota nella bilancia). Toglie portatoZF li'.
+    var pcL = palCommander(c), colpito = false;
+    for (var k2 = 0; k2 < L.length; k2++) { var oL = L[k2]; if (!oL) continue;
+      if (colpito && pcL && PB[pcL].indexOf(oL.ramo) >= 0) { oL.liberaZF = true; oL.portatoZF = false; oL.liberaZFMotivo = oL.ramo + ' nel palazzo dello ZF dopo il colpo: un po\' di liberta\', con il trend, ma la giornata resta contro'; }
+      if (oL.bloccaZF || oL.attaccaZF) colpito = true; }
     return L; }
   // barre GMT della giornata di trading (00..20) che cadono in ogni ramo: 子 23-01 -> solo 00
   function oreGMT(hb) { var i = BR.indexOf(hb); if (i === 0) return [0]; var h = [2 * i - 1, 2 * i]; return h.filter(function (x) { return x <= 20; }); }
