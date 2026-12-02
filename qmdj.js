@@ -1296,6 +1296,21 @@
     if (c.srTesto) { var srO = c.srOstacolo, srP = W.QMDJ_BIL_SR_PESO || 0, srForte = srO && srO.forza >= (W.QMDJ_BIL_SR_FORZA || 3);
       var srT = 'supporti e resistenze: ' + c.srTesto + (srO ? ' — il trend ' + trend + ' ha davanti ' + (trend === 'SHORT' ? 'il supporto' : 'la resistenza') + (srForte ? ' (forte)' : ' (debole)') : ' — il trend ' + trend + ' non ha livelli davanti entro una giornata');
       if (srForte && srP > 0) metti('supporto resistenza', srT + ' -> non segue', opp, srP); else voci.push({ k: 'supporto resistenza', t: srT, dir: null, peso: 0 }); }
+    // S90 (Edu 02/12/2026: "Ho letto numerose carte in cui l'ora svolge un ruolo cruciale non solo per spiegare i movimenti importanti del giorno,
+    // ma anche per capire la carta stessa e la sua predizione"; "Iniziamo con le modifiche del software"). Le forme delle ore dettate da Edu
+    // (qmdj_ore.js), dalle 01 alle 19 GMT, ognuna una volta, col suo verso: una voce "ore della carta" di peso 1 col verso della somma.
+    // Misura (qmdj_lavoro/ore_bilancia.js, sei anni, giornate sopra 10 pip, prima del 2024 · dal 2024): bilancia 53,1% · 52,3% -> 52,7% · 53,7%.
+    // QMDJ_BIL_ORE=false la spegne; QMDJ_BIL_ORE_PESO cambia il peso.
+    if (W.QMDJ_BIL_ORE !== false && c.tipo === 'oraria') { var QOr = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
+      var FOR = { attivaPonteZF: [1, 'ponte TY -> ZF'], attivaCmdTYvuoto: [1, 'Commander compatto, TY vuoto'], attivaCmdTYdebole: [1, 'Commander compatto, TY debole'], sollecitaZF: [1, 'ZF timely sollecitato'],
+        richiamaCmd: [1, 'stelo passivo richiama'], stimolaZF: [1, 'ZF stimolato da fronte'], colpiscePonteTY: [1, 'ponte View colpito'], autoTYgenera: [1, 'autoclash del TY che genera lo ZF'],
+        eliminaCmd: [-1, 'Commander eliminato'], cmdLegatoAttivaTY: [-1, 'Commander legato, TY attivato'], attivaCmdGeneraTY: [-1, 'Commander attivo genera il TY'], attivaPonteTY: [-1, 'ponte ZF -> TY'],
+        generaIntero: [-1, 'ora che genera chi e\' intero'], drenaZFgiornoMese: [-1, 'palazzo del mese che drena lo ZF'], portatoZF: [-1, 'ZF cede al TY'] };
+      var OQ = null; try { OQ = QOr && QOr.ore ? QOr.ore(c, null) : null; } catch (e) { OQ = null; }
+      if (OQ) { var vO = 0, visO = {}, nomi = []; for (var hO = 1; hO <= 9; hO++) { var oO = OQ[hO]; if (!oO) continue;
+          for (var fk in FOR) if (oO[fk] && !visO[fk]) { visO[fk] = 1; vO += FOR[fk][0]; nomi.push(FOR[fk][1] + ' (' + oO.pilastro + ')'); } }
+        if (vO) metti('ore della carta', 'ore della carta: ' + nomi.join(', ') + ' -> ' + (vO > 0 ? 'segue' : 'non segue'), vO > 0 ? trend : opp, W.QMDJ_BIL_ORE_PESO === undefined ? 1 : W.QMDJ_BIL_ORE_PESO);
+        else if (nomi.length) voci.push({ k: 'ore della carta', t: 'ore della carta: ' + nomi.join(', ') + ' -> si annullano', dir: null, peso: 0 }); } }
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
     if (L === S && fyOn && W.QMDJ_BIL_FY_PARI === true) { metti('fan yin senza parita', 'carta fan yin a conti pari: il tavolo e\' ribaltato, la parita\' non esiste -> non segue', opp, 1); if (opp === 'LONG') L += 1; else S += 1; }
     var dir = L > S ? 'LONG' : S > L ? 'SHORT' : null;
