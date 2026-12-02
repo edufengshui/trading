@@ -212,14 +212,16 @@
           if (PB[pty].split('').some(function (y) { return clash(y, c.giorno[1]); })) o.attivaCmdTYdeboleColpito = true; }
         if (pty && pty !== pc && stB === c.palaces[pc].tiH && PB[pc].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[pty] && (!palVuoto(c, pty, vuotiDi(c.giorno)) || tyTimelyForte(c, pty)) && !tyDeb) { o.attivaCmdGeneraTY = true;
           o.attivaCmdGeneraTYMotivo = stB + BR[i] + ' attiva il Commander nel suo palazzo, e lo ZF genera il TY: non segue'; }
-        // PROVA DI CLAUDE (S92, 02/12/2026, NON dettata, da validare con Edu; carta EURJPY 08/12/2025, Xin Mao 27 con, giornata 66 con): la stessa
+        // Edu 02/12/2026 (EURJPY 08/12/2025, trend LONG, 66 con; ZF in Zhen tutto vuoto coi vuoti del giorno Yin Mao, mese Zi; Xin Mao 05-07 27 con):
+        // "L'ora Xin Mao attiva ZF facendolo uscire dal vuoto". CONFERMATA da Edu, ACCESA (QMDJ_ORE_RIEMPIE=false la spegne). Condizione "non
+        // untimely" dalla dottrina del vuoto (Edu 11/10/2026). Nota storica della prima stesura (S92, prova di Claude): la stessa
         // ora del Commander compatto quando lo ZF e' tutto vuoto coi vuoti del giorno ma NON untimely nel mese. Lettura: l'ora porta il ramo del
         // palazzo, riempie il vuoto, il Commander diventa reale e spinge col trend (specchio di Edu 29/10/2026, USDJPY 10/09: "lo ZF e' vuoto e
         // untimely: quando arriva la sua ora inizia la discesa contro il trend"; e Edu 11/10/2026: una linea vuota timely esce dal vuoto
-        // facilmente, una untimely mai). Solo indicazione; QMDJ_ORE_RIEMPIE=true la fa votare (segue) al posto di attivaCmdGeneraTY.
+        // facilmente, una untimely mai). Vota segue al posto di attivaCmdGeneraTY.
         if (o.attivaCmdGeneraTY && palVuoto(c, pc, vuotiDi(c.giorno)) && !untimely(c, pc)) { o.riempieZFvuoto = true;
           o.riempieZFvuotoMotivo = stB + BR[i] + ' compatta nello ZF vuoto ma timely: riempie il vuoto, il Commander diventa reale: segue';
-          if (W.QMDJ_ORE_RIEMPIE === true) { o.riempieZFvuotoVota = true; delete o.attivaCmdGeneraTY; delete o.attivaCmdGeneraTYMotivo; } }
+          if (W.QMDJ_ORE_RIEMPIE !== false) { o.riempieZFvuotoVota = true; delete o.attivaCmdGeneraTY; delete o.attivaCmdGeneraTYMotivo; } }
         // Edu 01/12/2026 (stessa carta, ora dopo, Ren Yin 03-05 GMT 24 pip CON il trend; Ren nel di pan di Gen sotto lo ZF, Yin ramo di Gen):
         // "Xin e' lo stelo del Tien Pan quindi e' attivo. Ren Yin invece e' passivo tiene a se' e richiama". richiamaCmd: lo stelo dell'ora
         // sta nel DI PAN del palazzo dello ZF (non nel cielo), il ramo dell'ora e' un ramo di quel palazzo, e lo ZF genera il TY: il palazzo
@@ -321,6 +323,13 @@
             if (attiva(qO, stB, BR[i])) { o.drenaZF = true; o.drenaZFMotivo = stB + BR[i] + ' attiva ' + qO + ', che lo ZF genera: lo ZF perde energia, non segue';
               var gS = stemVisibile(c.giorno), gB = c.giorno[1], oQ = OPP[qO];
               if ((stInP(qO, gS) && ramiP(qO).indexOf(gB) >= 0) || (oQ && ((stInP(qO, gS) && ramiP(oQ).indexOf(gB) >= 0) || (stInP(oQ, gS) && ramiP(qO).indexOf(gB) >= 0)))) { o.drenaZFgiorno = true; if (PB[qO].indexOf(c.mese[1]) >= 0) o.drenaZFgiornoMese = true; } } } }
+        // Edu 02/12/2026 (EURJPY 08/12/2025, trend LONG, 66 con; TY Aggressor in Li, fuoco nel mese Zi, clash interno Ji-Ren; Geng Yin 03-05 10 con):
+        // "Geng Yin attiva il palazzo Gen assorbendo il qi dal TY su Li che e' gia' molto debole di suo e in piu' ha pure un clash interno".
+        // drenaTY: specchio di drenaZF. L'ora attiva un palazzo che il TY genera (non lo ZF), il TY e' untimely nel mese e ha un clash interno:
+        // il TY perde energia, segue. QMDJ_ORE_DRENATY=false spegne.
+        if (W.QMDJ_ORE_DRENATY !== false && pty && pty !== pc && untimely(c, pty) && clashInt(c, pty)) {
+          for (var qT = 1; qT <= 9; qT++) { if (qT === 5 || qT === pc || qT === pty || GEN[PEL[pty]] !== PEL[qT]) continue;
+            if (attiva(qT, stB, BR[i])) { o.drenaTY = true; o.drenaTYMotivo = stB + BR[i] + ' attiva ' + qT + ', che il TY genera: il TY, debole e con clash interno, perde energia, segue'; } } }
         // Edu 02/12/2026 (USDJPY 28/01/2026, trend SHORT, 96 contro; ZF in Gen controlla il TY in Kan; Bing Shen 15-17 GMT 83 contro): "L'ora Bing
         // Shen, compatto su Kun con View clasha lo ZF che non riesce piu' a controllare il TY". clashaZFView: ora compatta (stelo nel cielo, ramo
         // del palazzo) nel palazzo di fronte allo ZF, dove sta View, e lo ZF controlla il TY: non segue. Toglie sollecitaZF nella stessa ora.
