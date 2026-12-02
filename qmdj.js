@@ -1239,7 +1239,10 @@
     // S85 (Edu 01/12/2026, EURUSD 01/12/2026): "Fan Yin per definizione e' come ribaltare il tavolo da gioco quindi i pip macinati sono
     // momentaneamente fuori dai conti". Nella carta fan yin (totale, o di stelle e steli non superato da un ponte) la voce si scrive ma non pesa.
     // QMDJ_BIL_PIP_FANYIN=true la fa pesare lo stesso.
-    var pipFuori = pipOn && W.QMDJ_BIL_PIP_FANYIN !== true && (fanYinTotale(c) || (fyS && !fySup));
+    // ANNULLATE il 02/12/2026 (Edu: "Credo dobbiamo annullare la regola del fan yin, non ha resistito alla prova dei fatti"; EURUSD 01/12/2026 ha
+    // seguito il trend, 25 pip, con il giro solo al mattino). Le tre regole del fan yin di S85 restano nel codice ma SPENTE: si riaccendono con
+    // QMDJ_BIL_PIP_FANYIN=false (pip fuori dai conti), QMDJ_BIL_GIRO=true (possibile giro), QMDJ_BIL_FY_PARI=true (niente parita').
+    var pipFuori = pipOn && W.QMDJ_BIL_PIP_FANYIN === false && (fanYinTotale(c) || (fyS && !fySup));
     if (pipFuori) voci.push({ k: 'pip macinati', t: 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + '), ma la carta e\' fan yin: il tavolo e\' ribaltato, i pip sono fuori dai conti', dir: null, peso: 0 });
     else if (pipOn) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + '): si rafforza -> segue', trend, Math.min(W.QMDJ_BIL_PIP_TETTO || 3, Math.max(1, Math.floor(c.pipZF / (W.QMDJ_BIL_PIP_PASSO || 2)))));
     if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5 && !pipOn) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
@@ -1255,7 +1258,7 @@
     // 2) Nella carta fan yin la parita' non esiste: a conti pari non segue (QMDJ_BIL_FY_PARI=false spegne).
     //    Conto sui sei anni (qmdj_lavoro/fanyin_giro.js): fan yin + View col TY di fronte allo ZF: segue 47% (36) · 34% (29); le tre insieme 18 carte, 44% · 44%.
     var fyOn = fanYinTotale(c) || (fyS && !fySup);
-    if (fyOn && W.QMDJ_BIL_GIRO !== false && zfB && tyB && OPf[zfB] === tyB) { var vwG = null;
+    if (fyOn && W.QMDJ_BIL_GIRO === true && zfB && tyB && OPf[zfB] === tyB) { var vwG = null;
       for (k = 1; k <= 9; k++) if (k !== 5 && (c.palaces[k].doorName || c.palaces[k].door) === 'View') vwG = k;
       if (vwG === tyB && tempo(PEL[tyB], BEL[c.mese[1]]) >= 3) metti('possibile giro', 'possibile giro: carta fan yin, View (l\'indice) col TY di fronte allo ZF, in un palazzo vibrante -> non segue', opp, 3); }
     if (c.trattoTesto) voci.push({ k: 'tratto', t: c.trattoTesto, dir: null, peso: 0 });
@@ -1271,7 +1274,7 @@
       var srT = 'supporti e resistenze: ' + c.srTesto + (srO ? ' — il trend ' + trend + ' ha davanti ' + (trend === 'SHORT' ? 'il supporto' : 'la resistenza') + (srForte ? ' (forte)' : ' (debole)') : ' — il trend ' + trend + ' non ha livelli davanti entro una giornata');
       if (srForte && srP > 0) metti('supporto resistenza', srT + ' -> non segue', opp, srP); else voci.push({ k: 'supporto resistenza', t: srT, dir: null, peso: 0 }); }
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
-    if (L === S && fyOn && W.QMDJ_BIL_FY_PARI !== false) { metti('fan yin senza parita', 'carta fan yin a conti pari: il tavolo e\' ribaltato, la parita\' non esiste -> non segue', opp, 1); if (opp === 'LONG') L += 1; else S += 1; }
+    if (L === S && fyOn && W.QMDJ_BIL_FY_PARI === true) { metti('fan yin senza parita', 'carta fan yin a conti pari: il tavolo e\' ribaltato, la parita\' non esiste -> non segue', opp, 1); if (opp === 'LONG') L += 1; else S += 1; }
     var dir = L > S ? 'LONG' : S > L ? 'SHORT' : null;
     return { voci: voci, long: L, short: S, dir: dir, segue: dir ? dir === trend : null };
   }
