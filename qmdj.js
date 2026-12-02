@@ -1306,9 +1306,11 @@
         richiamaCmd: [1, 'stelo passivo richiama'], stimolaZF: [1, 'ZF stimolato da fronte'], colpiscePonteTY: [1, 'ponte View colpito'], autoTYgenera: [1, 'autoclash del TY che genera lo ZF'],
         eliminaCmd: [-1, 'Commander eliminato'], clashaZFView: [-1, 'ora compatta con View clasha lo ZF'], cmdLegatoAttivaTY: [-1, 'Commander legato, TY attivato'], attivaCmdGeneraTY: [-1, 'Commander attivo genera il TY'], attivaPonteTY: [-1, 'ponte ZF -> TY'],
         generaIntero: [-1, 'ora che genera chi e\' intero'], drenaZFgiornoMese: [-1, 'palazzo del mese che drena lo ZF'], portatoZF: [-1, 'ZF cede al TY'] };
-      var OQ = null; try { OQ = QOr && QOr.ore ? QOr.ore(c, null) : null; } catch (e) { OQ = null; }
+      var OQ = null; try { OQ = QOr && QOr.ore ? QOr.ore(c, null) : null; } catch (e) { OQ = null; } var fyTotOre = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c);
       if (OQ) { var vO = 0, visO = {}, nomi = []; for (var hO = 1; hO <= 9; hO++) { var oO = OQ[hO]; if (!oO || (oO.bloccataStagione && W.QMDJ_BIL_ORE_BLOCCO !== false)) continue;   // ora bloccata dal giorno della stagione (Edu, USDJPY 21/12/2023)
-          for (var fk in FOR) if (oO[fk] && !visO[fk] && !(FOR[fk][0] > 0 && oO.zfVuotoGiorno && W.QMDJ_BIL_ORE_ZFVUOTO !== false)) { visO[fk] = 1; vO += FOR[fk][0]; nomi.push(FOR[fk][1] + ' (' + oO.pilastro + ')'); } }
+          // Edu (EURJPY 05/10/2026: "nell'ora dello schema il cross e' andato all'opposto del trend, e' quello che ci si aspetta in una carta fan yin")
+          // e GBPUSD 25/11/2025 (fan yin totale, l'ora che spinge lo ZF va contro): nel fan yin totale le forme "segue" delle ore non agiscono.
+          for (var fk in FOR) if (oO[fk] && !visO[fk] && !(FOR[fk][0] > 0 && oO.zfVuotoGiorno && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(FOR[fk][0] > 0 && fyTotOre)) { visO[fk] = 1; vO += FOR[fk][0]; nomi.push(FOR[fk][1] + ' (' + oO.pilastro + ')'); } }
         if (vO) metti('ore della carta', 'ore della carta: ' + nomi.join(', ') + ' -> ' + (vO > 0 ? 'segue' : 'non segue'), vO > 0 ? trend : opp, W.QMDJ_BIL_ORE_PESO === undefined ? 1 : W.QMDJ_BIL_ORE_PESO);
         else if (nomi.length) voci.push({ k: 'ore della carta', t: 'ore della carta: ' + nomi.join(', ') + ' -> si annullano', dir: null, peso: 0 }); } }
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
