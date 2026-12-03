@@ -123,8 +123,10 @@
   function palOf(c, s) { var p; for (p = 1; p <= 9; p++) if (p !== 5 && c.palaces[p].tiH === s) return p;
     for (p = 1; p <= 9; p++) if (p !== 5 && c.palaces[p].star === 'Rice') return p; return null; }
   function tempo(pe, me) { return pe === me ? 4 : GEN[me] === pe ? 3 : GEN[pe] === me ? 2 : CTL[pe] === me ? 1 : 0; }
-  // Quali vuoti usare (Edu 28/10/2026: "cosa succede se usiamo i vuoti del giorno?"). QMDJ_VUOTI: 'ora' (default) | 'giorno' | 'entrambi'
-  function vuotiCarta(c) { var m = W.QMDJ_VUOTI || 'ora'; if (m === 'giorno') return vuotiDi(c.giorno);
+  // Quali vuoti usare (Edu 28/10/2026: "cosa succede se usiamo i vuoti del giorno?"). QMDJ_VUOTI: 'giorno' (default) | 'ora' | 'entrambi'
+  // S97 (Edu 03/12/2026, USDJPY 13/02/2024): "Secondo me si devono togliere i vuoti dell'ora e lasciare solo quelli del giorno".
+  // Da allora tutto il motore usa i vuoti del giorno; QMDJ_VUOTI='ora' rimette i vuoti dell'ora.
+  function vuotiCarta(c) { var m = W.QMDJ_VUOTI || 'giorno'; if (m === 'giorno') return vuotiDi(c.giorno);
     if (m === 'entrambi') return vuotiDi(c.pilastro).concat(vuotiDi(c.giorno)); return vuotiDi(c.pilastro); }
   function vuotiDi(gz) { var s = Math.floor(idx60(gz) / 10) * 10; return [BR[(s + 10) % 12], BR[(s + 11) % 12]]; }
   // Tomba nel mese (Edu 25/10/2026, EURUSD 12/10): il palazzo il cui elemento ha la tomba nel ramo del mese vale come vuoto.
@@ -316,7 +318,7 @@
         if ((W.QMDJ_CMD_GENG || 'inibita') === 'ovunque' && (c.palaces[k].tiH === '庚' || c.palaces[k].diH === '庚')) return null;
         return k; } return null; };
     // vuoti del 旬 dell'ora (default); QMDJ_VUOTI_ZFTY='giorno' usa quelli del giorno nello ZFTY, QMDJ_VUOTI='giorno' ovunque (prova 25/10)
-    var vgi = W.QMDJ_VUOTI === 'giorno' || (c._sis === 'zfty' && W.QMDJ_VUOTI_ZFTY === 'giorno');
+    var vgi = (W.QMDJ_VUOTI || 'giorno') === 'giorno' || (c._sis === 'zfty' && W.QMDJ_VUOTI_ZFTY === 'giorno');
     var mb = c.mese[1], vu = vgi ? vuotiDi(c.giorno) : vuotiCarta(c), a = palOf(c, stemOf(c.giorno)), b = palOf(c, stemOf(c.pilastro));
     // Sistema ZFTY (Edu 25/10/2026): trend = palazzo dello Zhi Fu; controparte = Tian Yi, la stella originaria del palazzo dove sta lo Zhi Fu
     // (es. ZF su Qian -> Heart; il TY e' il palazzo dove ora sta Heart). Stesse regole del sistema DsHs.
@@ -912,7 +914,7 @@
         // TY paralleli in Gen/Kun e TUTTI E DUE vuoti (coi vuoti del giorno o dell'ora della carta). Allora si contano gli steli di anno, mese,
         // giorno e ora (cielo) nelle due meta': Yang Dun (Kan Gen Zhen Xun) e Yin Dun (Li Kun Dui Qian). Vince chi ha piu' data nel suo Dun.
         // QMDJ_PAR_DUN=false spegne.
-        if (W.QMDJ_PAR_DUN !== false && vinceP) { var vz2 = function (q) { try { return vuoto(c, q, vuotiDi(c.giorno)) || vuoto(c, q, vuotiDi(c.pilastro)); } catch (e) { return false; } };
+        if (W.QMDJ_PAR_DUN !== false && vinceP) { var vz2 = function (q) { try { return vuoto(c, q, vuotiDi(c.giorno)) || vuoto(c, q, vuotiCarta(c)); } catch (e) { return false; } };
           // Condizione della parita' (correzione di Edu, 03/12/2026): il palazzo favorito dalla stagione disperde il Qi attivo piu' dell'altro
           // (clash cielo-terra + clash nel tian pan): il vantaggio della stagione si annulla. QMDJ_PAR_DUN_COND='vuoti' rimette la mia prima
           // traduzione (tutti e due vuoti).
@@ -954,7 +956,7 @@
     if (!vw) return null;
     if (vw === 7) return 'View in Dui';
     if (vw === taiSuiPal(c)) return 'View nel palazzo del Tai Sui';
-    var vu = vuotiDi(c.pilastro), br = PBR[vw], nv = 0; for (k = 0; k < br.length; k++) if (vu.indexOf(br[k]) >= 0) nv++;
+    var vu = vuotiCarta(c), br = PBR[vw], nv = 0; for (k = 0; k < br.length; k++) if (vu.indexOf(br[k]) >= 0) nv++;
     if (nv && br.indexOf(c.mese[1]) < 0 && br.indexOf(c.giorno[1]) < 0 && tempo(PEL[vw], BEL[c.mese[1]]) <= 2) return 'View vuota e fuori stagione';
     return null;
   }
@@ -1460,8 +1462,8 @@
         // vuoto, e il cavallo corre (genera lo ZF in Dui e drena il TY in Li: segue). In USDJPY 30/10/2025 era vuoto proprio Yin (vuoti dell'ora
         // Ding Wei) e il cavallo non ha corso. Quindi conta il vuoto del RAMO del cavallo, non del palazzo. QMDJ_BIL_CAVALLO_VUOTO='palazzo' rimette
         // il vuoto del palazzo (S95).
-        if (W.QMDJ_BIL_CAVALLO_VUOTO === 'palazzo') { try { vuotoC = vuoto(c, qm, vuotiDi(c.giorno)) || vuoto(c, qm, vuotiDi(c.pilastro)); } catch (e) { vuotoC = false; } }
-        else if (W.QMDJ_BIL_CAVALLO_VUOTO !== false) { try { vuotoC = vuotiDi(c.giorno).indexOf(rm) >= 0 || vuotiDi(c.pilastro).indexOf(rm) >= 0; } catch (e) { vuotoC = false; } }
+        if (W.QMDJ_BIL_CAVALLO_VUOTO === 'palazzo') { try { vuotoC = vuoto(c, qm, vuotiDi(c.giorno)) || vuoto(c, qm, vuotiCarta(c)); } catch (e) { vuotoC = false; } }
+        else if (W.QMDJ_BIL_CAVALLO_VUOTO !== false) { try { vuotoC = vuotiDi(c.giorno).indexOf(rm) >= 0 || vuotiCarta(c).indexOf(rm) >= 0; } catch (e) { vuotoC = false; } }
         var contro = [], pro = [];
         if (OPc[qm] === zf) contro.push('clasha lo ZF'); if (GEN[PEL[qm]] === PEL[ty]) contro.push('genera il TY');
         // Lettura mia su USDJPY 02/07/2026 (143 contro: cavallo in Gen di fronte al TY Kun, ma Gen controlla lo ZF Kan): anche il controllo conta.
@@ -1590,14 +1592,14 @@
       if (pena) metti('penalita TY', 'penalita\' Ji-Geng nel palazzo del TY (' + NOMEP[ty] + ')', true);
       if (clashInterno(c, ty)) metti('clash interno TY', 'clash interno nel palazzo del TY (' + NOMEP[ty] + ')', true);
       if (bloccato(c, ty)) metti('TY bloccato', 'il TY e\' bloccato da una combinazione fra cielo e terra', true);
-      var vuT = vuotiDi(c.pilastro), tuttoV = function (q) { var br = PBR[q], i; for (i = 0; i < br.length; i++) if (vuT.indexOf(br[i]) < 0) return false; return true; };
-      if (tuttoV(ty)) metti('TY vuoto', 'il TY (' + NOMEP[ty] + ') e\' nel vuoto dell\'ora', true);
+      var vuT = vuotiCarta(c), tuttoV = function (q) { var br = PBR[q], i; for (i = 0; i < br.length; i++) if (vuT.indexOf(br[i]) < 0) return false; return true; };
+      if (tuttoV(ty)) metti('TY vuoto', 'il TY (' + NOMEP[ty] + ') e\' nel vuoto ' + ((W.QMDJ_VUOTI || 'giorno') === 'ora' ? 'dell\'ora' : 'del giorno'), true);
     }
     if (zf) { var xz = c.palaces[zf];
       if ((xz.diH === '庚' || xz.di2H === '庚') && !(W.QMDJ_BIL_GENG_YI !== false && [xz.tiH, xz.ti2H, xz.diH, xz.di2H].indexOf('乙') >= 0)) metti('ZF sopra Geng', 'lo ZF (Jia) in ' + NOMEP[zf] + ' sta sopra Geng', false);
       if (bloccato(c, zf)) metti('ZF bloccato', 'lo ZF e\' bloccato da una combinazione fra cielo e terra', false);
-      var vuZ = vuotiDi(c.pilastro), brz = PBR[zf], tv = true; for (k = 0; k < brz.length; k++) if (vuZ.indexOf(brz[k]) < 0) tv = false;
-      if (tv) metti('ZF vuoto', 'lo ZF (' + NOMEP[zf] + ') e\' nel vuoto dell\'ora', false); }
+      var vuZ = vuotiCarta(c), brz = PBR[zf], tv = true; for (k = 0; k < brz.length; k++) if (vuZ.indexOf(brz[k]) < 0) tv = false;
+      if (tv) metti('ZF vuoto', 'lo ZF (' + NOMEP[zf] + ') e\' nel vuoto ' + ((W.QMDJ_VUOTI || 'giorno') === 'ora' ? 'dell\'ora' : 'del giorno'), false); }
     var OPf = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 }, fyS = true; for (k in OPf) if (c.palaces[k].tiH !== c.palaces[OPf[k]].diH) { fyS = false; break; }
     if (fanYinTotale(c)) metti('fan yin totale', 'fan yin totale (stelle, steli e porte)', false, 3);
     else if (fyS) metti('fan yin di stelle e steli', 'fan yin di sole stelle e steli', false, 1);

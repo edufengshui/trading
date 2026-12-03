@@ -102,7 +102,7 @@
     return ('甲丙戊庚壬'.indexOf(c.palaces[p].diH) >= 0) === ('子寅辰午申戌'.indexOf(d[0]) >= 0); }
   var STCL = { '甲': '庚', '庚': '甲', '乙': '辛', '辛': '乙', '丙': '壬', '壬': '丙', '丁': '癸', '癸': '丁' };
   function clashInt(c, p) { var t = c.palaces[p].tiH, e = c.palaces[p].diH; return STCL[t] === e || !!(YIR[t] && YIR[e] && clash(YIR[t], YIR[e])); }
-  function vuotoP(c, p) { return palVuoto(c, p, vuotiDi(c.pilastro)); }
+  function vuotoP(c, p) { return palVuoto(c, p, (W.QMDJ_VUOTI || 'giorno') === 'ora' ? vuotiDi(c.pilastro) : vuotiDi(c.giorno)); }   // S97: vuoti del giorno (Edu 03/12/2026)
   // ore(carta, segue): segue = verdetto della carta (true / false / null) dai metodi QMDJ.
   // Edu 29/10/2026 (USDJPY 10/09, AUDUSD 10/09): "l'ora del Commander crea il movimento; la direzione la da' la carta:
   // se la carta non segue, quando arriva la sua ora si attiva il NON SEGUIRE" (era GBPUSD 14/10, prima vista come eccezione).
