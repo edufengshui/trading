@@ -1095,6 +1095,19 @@
       if (v) out.push({ ora_gmt: 2 * h - 1, pilastro: o.pilastro, dir: v > 0 ? trend : opp, segue: v > 0, forme: nomi }); }
     return out; }
 
+  // S95 (Edu 03/12/2026, "Ok", regola dell'EA): con un'ora segnata di verso OPPOSTO al trade del giorno si entra lo stesso alle 01 GMT
+  // se lo ZF e' SOSTENUTO (seme compatto nel palazzo dello ZF E palazzo dello ZF timely: EURJPY 14/10/2026), non si apre se e' SCOPERTO
+  // (seme non compatto nello ZF E palazzo untimely: EURJPY 18/09/2026). Uno solo dei due: 'misto' (non detto da Edu).
+  // Timely = palazzo dello stesso elemento del mese o generato dal mese (Edu 03/12/2026).
+  function sostegnoZF(c) {
+    if (!c || c.tipo !== 'oraria' || !c.palaces) return null;
+    var zf = null, k; for (k = 1; k <= 9; k++) if (k !== 5 && c.palaces[k].zhiFu) zf = k; if (!zf) return null;
+    var QO = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
+    var OQ = null; try { OQ = QO && QO.ore ? QO.ore(c, null) : null; } catch (e) { OQ = null; }
+    var o = OQ ? OQ['子丑寅卯辰巳午未申酉戌亥'.indexOf(c.pilastro[1])] : null;
+    var seme = !!(o && o.completoZF), timely = tempo(PEL[zf], BEL[c.mese[1]]) >= 3;
+    return { seme: seme, timely: timely, stato: seme && timely ? 'sostenuto' : (!seme && !timely ? 'scoperto' : 'misto') }; }
+
   function bilancia(c, trend) {
     if (!c || !c.palaces || (trend !== 'LONG' && trend !== 'SHORT')) return null;
     var opp = trend === 'LONG' ? 'SHORT' : 'LONG', voci = [], P = W.QMDJ_BIL_PESI || {}, k;
@@ -1443,7 +1456,7 @@
   // cartaDi(ju, dun, pilastro): la carta rotante di un ju e di un'ora, senza data (per la tavola delle 1080).
   function cartaDi(ju, dun, gz) { var c = engine().getRotatingHourChart(2026, 1, 1, gz[0], gz[1], null, { ju: ju, dun: dun }); if (c) { c.pilastro = gz; c.ju = c.ju || ju; c.dun = c.dun || dun; } return c; }
 
-  var API = { lettura: lettura, flussoQi: flussoQi, yongShen: yongShen, azioniYS: azioniYS, bilanciaCarta: bilanciaCarta, cartaDi: cartaDi, unito: unito, unitoCascata: unitoCascata, bilancia: bilancia, oreCarta: oreCarta, fanYinTotale: fanYinTotale, wuInternoZfEsterno: wuInternoZfEsterno, letturaBase: letturaBase, viewSu: viewSu, zfVuotoGiorno: zfVuotoGiorno, wuBirth: wuBirth, giornoOra: giornoOra, oraria: oraria, giornaliera: giornaliera, testo: testo, hourGZ: hourGZ, juOraria: juOraria, juGiornaliera: juGiornaliera };
+  var API = { lettura: lettura, flussoQi: flussoQi, yongShen: yongShen, azioniYS: azioniYS, bilanciaCarta: bilanciaCarta, cartaDi: cartaDi, unito: unito, unitoCascata: unitoCascata, bilancia: bilancia, oreCarta: oreCarta, sostegnoZF: sostegnoZF, fanYinTotale: fanYinTotale, wuInternoZfEsterno: wuInternoZfEsterno, letturaBase: letturaBase, viewSu: viewSu, zfVuotoGiorno: zfVuotoGiorno, wuBirth: wuBirth, giornoOra: giornoOra, oraria: oraria, giornaliera: giornaliera, testo: testo, hourGZ: hourGZ, juOraria: juOraria, juGiornaliera: juGiornaliera };
   W.XKDGQimen = API;
   if (typeof module !== 'undefined') module.exports = API;
 })();
