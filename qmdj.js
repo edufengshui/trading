@@ -1213,6 +1213,14 @@
       if (W.QMDJ_BIL_PENA !== false) { var xt = c.palaces[ty], cieli = [xt.tiH, xt.ti2H], terre = [xt.diH, xt.di2H], pena = null;
         cieli.forEach(function (t) { terre.forEach(function (e) { if ((t === '己' && e === '庚') || (t === '庚' && e === '己')) pena = t === '己' ? 'Ji sopra Geng' : 'Geng sopra Ji'; }); });
         if (pena) metti('penalita TY', 'penalita\' nel palazzo del TY (' + NOMEP[ty] + '): ' + pena + ' -> il TY e\' indebolito, segue', trend); }
+      // S96, Edu 03/12/2026 (EURJPY 12/02/2025, Li: Geng sopra Ji, porta Death; 201 contro): "Geng sopra Ji e' una penalita' nel qimen e lo ZF ne
+      // e' affetto, anche nel caso che il cavallo postale riesca a trasferire il qi. Inoltre la porta Death tende a fermare e a seppellire".
+      // Penalita' Ji/Geng nel palazzo dello ZF -> non segue (QMDJ_BIL_PENA_ZF=false spegne); porta Death nel palazzo dello ZF -> non segue
+      // (QMDJ_BIL_DEATH_ZF=false spegne).
+      if (W.QMDJ_BIL_PENA_ZF !== false && zf !== ty) { var xz = c.palaces[zf], penaZ = null;
+        [xz.tiH, xz.ti2H].forEach(function (t) { [xz.diH, xz.di2H].forEach(function (e) { if ((t === '己' && e === '庚') || (t === '庚' && e === '己')) penaZ = t === '己' ? 'Ji sopra Geng' : 'Geng sopra Ji'; }); });
+        if (penaZ) metti('penalita ZF', 'penalita\' nel palazzo dello ZF (' + NOMEP[zf] + '): ' + penaZ + ' -> lo ZF e\' affetto, non segue', opp); }
+      if (W.QMDJ_BIL_DEATH_ZF !== false && zf !== ty && c.palaces[zf].doorCode === 'Si') metti('Death ZF', 'porta Death nel palazzo dello ZF (' + NOMEP[zf] + '): ferma e seppellisce -> non segue', opp);
       // Edu 26/11/2026 (carta 17, USDCHF 25/11/2026, TY in Li con Ren, Assistant e Delusion): "Ren con Assistant e/o Delusion fa
       // autopenalita' perche' entrambi contengono il ramo Chen" (Ren = Jia Chen; Assistant e Delusion sono di casa in Xun: Chen, Si).
       // Nel palazzo del TY -> il TY e' indebolito (segue), peso 1. QMDJ_BIL_AUTOPENA=false la spegne. Solo sul TY.
