@@ -1432,6 +1432,9 @@
         // Lettura mia su USDJPY 02/07/2026 (143 contro: cavallo in Gen di fronte al TY Kun, ma Gen controlla lo ZF Kan): anche il controllo conta.
         if (W.QMDJ_BIL_CAVALLO_CTL !== false) { if (CTL[PEL[qm]] === PEL[zf]) contro.push('controlla lo ZF'); if (CTL[PEL[qm]] === PEL[ty]) pro.push('controlla il TY'); }
         if (OPc[qm] === ty) pro.push('clasha il TY'); if (GEN[PEL[qm]] === PEL[zf]) pro.push('genera lo ZF');
+        // Edu 03/12/2026: "Per il cavallo conta anche chi drena e chi controlla". Controllo (sopra) confermato; drenaggio: lo ZF genera il palazzo
+        // del cavallo (il cavallo drena lo ZF) -> non segue; il TY genera il palazzo del cavallo (drena il TY) -> segue. QMDJ_BIL_CAVALLO_DRENA=false spegne.
+        if (W.QMDJ_BIL_CAVALLO_DRENA !== false) { if (GEN[PEL[zf]] === PEL[qm]) contro.push('drena lo ZF'); if (GEN[PEL[ty]] === PEL[qm]) pro.push('drena il TY'); }
         if (!vuotoC && contro.length && !pro.length) metti('cavallo postale', 'il cavallo postale (' + NMR[rm] + ') da ' + NOMEP[qm] + ' ' + contro.join(' e ') + ' -> non segue', opp, 1);
         else if (!vuotoC && pro.length && !contro.length) metti('cavallo postale', 'il cavallo postale (' + NMR[rm] + ') da ' + NOMEP[qm] + ' ' + pro.join(' e ') + ' -> segue', trend, 1); } }
     if (W.QMDJ_BIL_QIDATA !== false && zf && ty && zf !== ty && c.anno && c.mese && c.giorno) {
