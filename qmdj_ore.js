@@ -351,7 +351,7 @@
         // clashaZFcompatta = PROVA DI CLAUDE (non dettata): lo stesso senza View.
         if (pty && pty !== pc && OPP[pc] && [c.palaces[OPP[pc]].tiH, c.palaces[OPP[pc]].ti2H].indexOf(stB) >= 0 && PB[OPP[pc]].indexOf(BR[i]) >= 0 && CTL[PEL[pc]] === PEL[pty]) {
           o.clashaZFcompatta = true;
-          if ((c.palaces[OPP[pc]].doorName || c.palaces[OPP[pc]].door) === 'View') { o.clashaZFView = true; o.clashaZFViewMotivo = stB + BR[i] + ' compatta con View di fronte allo ZF: lo clasha, lo ZF non controlla piu\' il TY, non segue'; o.sollecitaZF = false; } }
+          if ((c.palaces[OPP[pc]].doorName || c.palaces[OPP[pc]].door) === 'View' && !(W.QMDJ_VIEW_VUOTA !== false && vuotoP(c, OPP[pc]))) { o.clashaZFView = true;   /* S97 Edu: View vuota non clasha lo ZF */ o.clashaZFViewMotivo = stB + BR[i] + ' compatta con View di fronte allo ZF: lo clasha, lo ZF non controlla piu\' il TY, non segue'; o.sollecitaZF = false; } }
         // Edu 02/12/2026 (EURJPY 03/07/2025, trend LONG, 105 con; ZF in Kan molto untimely d'estate, stella Hero, Xin nel cielo; Bing Wu 11-13 GMT
         // 58 con): "nell'ora Bing Wu lo ZF si accende perche' Hero contiene il ramo Wu e 'si porta appresso' Bing che si combina con Xin. Questo crea
         // un legame forte che da' un push favorevole allo ZF per vincere". portaCombinaZF: il ramo dell'ora e' contenuto nella stella o nella porta

@@ -547,6 +547,9 @@
       var OPv = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 }, vpz = null;
       for (var kv = 1; kv <= 9; kv++) if (kv !== 5 && (c.palaces[kv].doorName || c.palaces[kv].door) === 'View') vpz = kv;
       // prova: View sopra o sotto 庚 non agisce (come il Commander). QMDJ_VIEW_GENG=true
+      // S97 (Edu 03/12/2026, USDJPY 13/02/2024, View in Xun tutto vuoto coi vuoti del giorno): "la porta View [e' vuota] quindi non [puo']
+      // clashare lo ZF". View in un palazzo vuoto non clasha. QMDJ_VIEW_VUOTA=false spegne.
+      if (vpz && W.QMDJ_VIEW_VUOTA !== false && vuoto(c, vpz, vuotiCarta(c))) vpz = null;
       if (vpz && W.QMDJ_VIEW_GENG === true && (c.palaces[vpz].tiH === '庚' || c.palaces[vpz].diH === '庚')) vpz = null;
       // Edu 26/10/2026 (EURJPY 12/10): View clasha ma non ribalta se il palazzo colpito e' forte. QMDJ_VIEW_FORTE: soglia di forza (default 5),
       // 'rel' = non ribalta se il colpito e' forte almeno quanto il palazzo di View, 0 = nessun limite.
@@ -1493,6 +1496,9 @@
       for (var zS = 1; zS <= 9; zS++) if (zS !== 5 && c.palaces[zS].zhiFu) zfS = zS;
       if (zfS) for (zS = 1; zS <= 9; zS++) if (zS !== 5 && c.palaces[zS].star === HOMES[zfS]) tyS = zS;
       if (zfS && zfS === tyS && W.QMDJ_BIL_SEME_STESSO !== true) oS = null;
+      // S97 (Edu 03/12/2026, USDJPY 13/02/2024, seme Ren Chen con Chen vuoto del giorno): "Il seme e la porta View sono vuoti quindi non possono
+      // clashare lo ZF". Ramo del seme nei vuoti del giorno -> la voce dell'ora del seme tace. QMDJ_BIL_SEME_VUOTO=false spegne.
+      if (oS && W.QMDJ_BIL_SEME_VUOTO !== false && vuotiDi(c.giorno).indexOf(c.pilastro[1]) >= 0) oS = null;
       if (oS) { var vS = 0, nS = [], fyS = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c);
         // Edu 03/12/2026: "L'autoclash eccita un palazzo timely ma deprime uno untimely". Timely = il palazzo ha l'elemento del mese o ne e' generato;
         // untimely tutto il resto. ZF timely eccitato: segue; ZF untimely depresso: non segue; per il TY il contrario.
