@@ -1229,6 +1229,21 @@
       // non porti benefici". La porta Death nel palazzo del TY -> il TY non trae beneficio, e' indebolito (segue). E' un PESO nella
       // bilancia, non un interruttore. Solo sul TY, come dettato. QMDJ_BIL_DEATH=false la spegne.
       if (W.QMDJ_BIL_DEATH !== false && c.palaces[ty].doorCode === 'Si') metti('Death TY', 'porta Death nel palazzo del TY (' + NOMEP[ty] + '): non porta benefici, il TY e\' indebolito -> segue', trend);
+      // S96, Edu 03/12/2026 (USDJPY 27/11/2024, 184 con il trend): "Il TY ha la porta Death con la combinazione Gui/Wu". La porta Death insieme a
+      // una combinazione fra uno stelo del cielo e uno della terra (anche il secondo stelo) lega il TY: segue. QMDJ_BIL_DEATH_COMBO=false spegne.
+      if (W.QMDJ_BIL_DEATH_COMBO !== false && c.palaces[ty].doorCode === 'Si') { var xDc = c.palaces[ty], cDc = null;
+        [xDc.tiH, xDc.ti2H].forEach(function (t) { [xDc.diH, xDc.di2H].forEach(function (e) { if (t && e && HE[t] === e) cDc = t + '-' + e; }); });
+        if (cDc) metti('Death e combinazione TY', 'il TY (' + NOMEP[ty] + ') ha la porta Death con la combinazione ' + cDc + ': e\' legato -> segue', trend); }
+      // S96, Edu 03/12/2026 (stessa carta): "Lo ZF invece ha un trigono di fuoco (Yin, Wu, Xu) nel suo stesso palazzo" (Ji = Jia Xu, Gui = Jia Yin,
+      // Wu della porta View, in Li). Trigono (anche direzionale) con i rami di steli, porta e stella, dell'elemento del palazzo o che lo genera, non
+      // in tomba nel mese: rafforza il palazzo anche se un ramo e' vuoto (Wu era vuoto coi vuoti dell'ora). ZF -> segue; TY -> non segue.
+      // QMDJ_BIL_TRIGONO=false spegne. Il lato TY e' una mia estensione per simmetria (Edu: lo ZF), SPENTA: da solo col mercato 43% su 138 giornate (QMDJ_BIL_TRIGONO_TY=true l'accende).
+      if (W.QMDJ_BIL_TRIGONO !== false) { var triP = function (q) { var br = rami3(c, q), L3 = SANHE.concat(SANHUI);
+          for (var i3 = 0; i3 < L3.length; i3++) { var t3 = L3[i3][0], e3 = BEL[t3[1]];
+            if (br[t3[0]] && br[t3[1]] && br[t3[2]] && L3[i3][1] !== c.mese[1] && (e3 === PEL[q] || GEN[e3] === PEL[q])) return t3; } return null; };
+        var tZ3 = triP(zf), tT3 = W.QMDJ_BIL_TRIGONO_TY === true ? triP(ty) : null;
+        if (tZ3 && !tT3) metti('trigono nello ZF', 'lo ZF (' + NOMEP[zf] + ') ha il trigono ' + tZ3 + ' nel suo palazzo: e\' forte -> segue', trend);
+        else if (tT3 && !tZ3) metti('trigono nel TY', 'il TY (' + NOMEP[ty] + ') ha il trigono ' + tT3 + ' nel suo palazzo: e\' forte -> non segue', opp); }
       if (CTL[PEL[zf]] === PEL[ty]) { var f = tyDebole(c, zf, ty);
         for (k = 0; k < f.length; k++) if (f[k] !== 'clash interno') metti('TY: ' + f[k], 'lo ZF controlla il TY e ' + f[k] + ' -> segue', trend); }
     }
