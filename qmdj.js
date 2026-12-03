@@ -1122,7 +1122,9 @@
     var args = [], visti = {}, due = W.QMDJ_BIL_DUE !== false;
     var prendi = function (fonte, lista) { for (var i = 0; i < lista.length; i++) { var a = lista[i];
       if (due && /fan yin(?! superato)/.test(a.k)) continue;
-      var id = a.k + '|' + a.v; if (visti[id]) continue; visti[id] = 1; args.push({ k: a.k, v: a.v, f: fonte }); } };
+      // S95 (Edu 03/12/2026): nello ZFTY i due contendenti sono ZF e TY: il testo non deve dire "giorno" e "ora" (parole del DsHs).
+      var kk = (fonte === 'ZFTY' && W.QMDJ_BIL_NOMI_ZFTY !== false) ? String(a.k).replace(/l'ora controlla il giorno/g, 'il TY controlla lo ZF').replace(/il giorno controlla l'ora/g, 'lo ZF controlla il TY').replace(/l'ora genera il giorno/g, 'il TY genera lo ZF').replace(/il giorno genera l'ora/g, 'lo ZF genera il TY').replace(/vince il giorno/g, 'vince lo ZF').replace(/vince l'ora/g, 'vince il TY') : a.k;
+      var id = a.k + '|' + a.v; if (visti[id]) continue; visti[id] = 1; args.push({ k: kk, v: a.v, f: fonte }); } };
     var conTiene = function (r) { var l = (r && r.argomenti || []).slice(), gm = r && r.giornoOra, mot = (gm && gm.motivo) || (r && r.motivo) || '';
       mot.split(' · ').forEach(function (t) { if (/il controllo tiene$/.test(t)) l.push({ k: t, v: true }); }); return l; };
     if (zb && zb.parTimely) prendi('ZFTY', [{ k: zb.motivo, v: zb.segue }]);
@@ -1293,7 +1295,7 @@
     if (confDsHs && baseZ && W.QMDJ_BIL_DSHS_CONF === true) metti('DsHs conferma', 'DS col ZF e HS col TY: anche il DsHs dice la stessa cosa', baseZ.dir);
     if (!(confDsHs && W.QMDJ_BIL_DSHS_TIENE !== false))
     if (W.QMDJ_BIL_DEATH_GENERA !== false && voci.some(function (v) { return v.k === 'Death TY'; }))
-      for (k = 0; k < voci.length; k++) if (/^ZFTY: il giorno genera l'ora/.test(voci[k].t) && voci[k].peso) { voci[k].peso = 0; voci[k].t += ' — ma il TY ha la porta Death: non pesa'; }
+      for (k = 0; k < voci.length; k++) if (/^ZFTY: (il giorno genera l'ora|lo ZF genera il TY)/.test(voci[k].t) && voci[k].peso) { voci[k].peso = 0; voci[k].t += ' — ma il TY ha la porta Death: non pesa'; }
     // ZF sopra Xin (Edu 26/11/2026, "cambia tutto"): uno ZF indebolito non controlla -> i voti che poggiano sul controllo dello ZF sul TY
     // (la base "controlla", "il controllo tiene", la conferma del DsHs) non pesano. Parte 'annulla' = lettura di Claude del "cambia tutto".
     // 26/11 sera (Edu: "non riesci a collezionare?... Lo ZF non ha l'energia per proseguire il trend"): non e' Xin da solo che cambia
@@ -1302,9 +1304,9 @@
     // sul suo controllo sul TY non pesano. QMDJ_BIL_XIN='peso1': solo punteggi, niente annullamento.
     var nDebZ = voci.filter(function (v) { return v.peso && (v.k === 'ZF sopra Geng' || v.k === 'ZF sopra Xin' || v.k === 'porta ZF in tomba' || v.k === 'ZF clasha il palazzo'); }).length;
     if ((W.QMDJ_BIL_XIN || 'annulla') === 'annulla' && nDebZ >= (W.QMDJ_BIL_ZF_ENERGIA || 2) && zf && ty && CTL[PEL[zf]] === PEL[ty])
-      for (k = 0; k < voci.length; k++) if (voci[k].peso && voci[k].dir === trend && (/^ZFTY: il giorno controlla l'ora/.test(voci[k].t) || /il controllo tiene/.test(voci[k].t) || voci[k].k === 'DsHs conferma')) { voci[k].peso = 0; voci[k].t += ' — ma lo ZF non ha energia (' + nDebZ + ' indicazioni contro nel suo palazzo): non pesa'; }
+      for (k = 0; k < voci.length; k++) if (voci[k].peso && voci[k].dir === trend && (/^ZFTY: (il giorno controlla l'ora|lo ZF controlla il TY)/.test(voci[k].t) || /il controllo tiene/.test(voci[k].t) || voci[k].k === 'DsHs conferma')) { voci[k].peso = 0; voci[k].t += ' — ma lo ZF non ha energia (' + nDebZ + ' indicazioni contro nel suo palazzo): non pesa'; }
     if (W.QMDJ_BIL_ZFDEB === 'relazione' && nDebZ >= (W.QMDJ_BIL_ZF_ENERGIA || 2) && zf && ty && GEN[PEL[zf]] === PEL[ty])   // prova di Claude, spenta
-      for (k = 0; k < voci.length; k++) if (voci[k].peso && /^ZFTY: il giorno genera l'ora/.test(voci[k].t)) { voci[k].peso = 0; voci[k].t += ' — ma lo ZF non ha energia: non pesa'; }
+      for (k = 0; k < voci.length; k++) if (voci[k].peso && /^ZFTY: (il giorno genera l'ora|lo ZF genera il TY)/.test(voci[k].t)) { voci[k].peso = 0; voci[k].t += ' — ma lo ZF non ha energia: non pesa'; }
     // S83 (30/11/2026, Edu: "griglia di partenza: chi vince di piu' le prove libere..."; poi "occorrono delle modifiche concrete al
     // software"). GRIGLIA DI PARTENZA DEL TREND: se negli ultimi 5 giorni di borsa dello stesso cross il trend e' rimasto lo stesso e il
     // mercato lo ha seguito 5 volte su 5 (c.filaTrend >= 5, lo scrive chi chiama: qmdj_registro.js), il trend parte SFAVORITO: un voto
@@ -1372,6 +1374,20 @@
     // fa questo palazzo nella carta), lo stesso in senso negativo se fa autoclash". Voce "ora del seme": l'ora della carta (anche fuori
     // dalle 01-19 GMT) letta con le forme delle ore + compatta nello ZF (segue) o nel TY (non segue), autoclash dello ZF (non segue) o del TY
     // (segue), ora che attiva il palazzo che lo ZF genera (non segue). Peso 1, verso della somma. QMDJ_BIL_SEME=false spegne.
+    // S95 (Edu 03/12/2026, USDJPY 19/12/2024, 277 pip con il trend): "il Tai Sui sta su Qian, lo stelo del mese genera Qian, lo stelo del giorno
+    // genera Qian. Quindi il Qi della data va su Qian". Voce "Qi della data": stelo dell'anno (Tai Sui), del mese e del giorno, ognuno nel
+    // palazzo dello ZF o in un palazzo che lo genera: tutti e tre -> il Qi della data va sullo ZF, segue. Peso 1. QMDJ_BIL_QIDATA=false spegne.
+    // Estensione mia SPENTA (QMDJ_BIL_QIDATA_TY=true): lo stesso sul TY -> non segue.
+    if (W.QMDJ_BIL_QIDATA !== false && zf && ty && zf !== ty && c.anno && c.mese && c.giorno) {
+      var qd = function (dest) { var n = 0, tt = []; [['Tai Sui', c.anno], ['stelo del mese', c.mese], ['stelo del giorno', c.giorno]].forEach(function (x) {
+        var q = palOf(c, stemOf(x[1])); if (!q) return; if (q === dest) { n++; tt.push(x[0] + ' in ' + NOMEP[dest]); } else if (GEN[PEL[q]] === PEL[dest] && !(W.QMDJ_BIL_QIDATA_RIVALE !== false && q === (dest === zf ? ty : zf))) { n++;   /* S95 (USDJPY 07/08/2024, 198 contro): uno stelo della data seduto nel palazzo del rivale e' Qi del rivale, non va all'altro anche se quel palazzo lo genera */ tt.push(x[0] + ' da ' + NOMEP[q] + ' genera ' + NOMEP[dest]); } }); return { n: n, t: tt.join(', ') }; };
+      var qZ = qd(zf), qT = qd(ty);
+      // S95 (USDJPY 02/07/2026, 143 contro: ZF in Kan, ramo del mese Wu in Li di fronte): se il ramo del mese sta nel palazzo opposto, il mese
+      // clasha quel contendente: il Qi della data non va a lui. QMDJ_BIL_QIDATA_CLASHMESE=false spegne.
+      var PBq = { '子':1,'丑':8,'寅':8,'卯':3,'辰':4,'巳':4,'午':9,'未':2,'申':2,'酉':7,'戌':6,'亥':6 }, OPq = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 };
+      if (W.QMDJ_BIL_QIDATA_CLASHMESE !== false) { if (PBq[c.mese[1]] === OPq[zf]) qZ.n = 0; if (PBq[c.mese[1]] === OPq[ty]) qT.n = 0; }
+      if (qZ.n === 3) metti('Qi della data', 'il Qi della data va sullo ZF (' + qZ.t + ') -> segue', trend, 1);
+      else if (qT.n === 3 && W.QMDJ_BIL_QIDATA_TY === true) metti('Qi della data', 'il Qi della data va sul TY (' + qT.t + ') -> non segue', opp, 1); }
     if (W.QMDJ_BIL_SEME !== false && c.tipo === 'oraria') { var QOs = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
       var OQs = null; try { OQs = QOs && QOs.ore ? QOs.ore(c, null) : null; } catch (e) { OQs = null; }
       var oS = OQs ? OQs['子丑寅卯辰巳午未申酉戌亥'.indexOf(c.pilastro[1])] : null;
@@ -1385,11 +1401,38 @@
         // Edu 03/12/2026: "L'autoclash eccita un palazzo timely ma deprime uno untimely". Timely = il palazzo ha l'elemento del mese o ne e' generato;
         // untimely tutto il resto. ZF timely eccitato: segue; ZF untimely depresso: non segue; per il TY il contrario.
         // QMDJ_BIL_SEME_AUTO='negativo' rimette la prima versione (autoclash sempre negativo per il palazzo).
-        var untS = function (q) { return tempo(PEL[q], BEL[c.mese[1]]) < (W.QMDJ_BIL_SEME_UNT === 'controllo' ? 2 : 3); }   /* Edu 03/12 ("Non sai piu' che significa untimely??"): timely = stesso elemento del mese o generato dal mese; tutto il resto e' untimely (anche il palazzo che genera il mese) */, autoNeg = W.QMDJ_BIL_SEME_AUTO === 'negativo';
+        // S95 (Edu 03/12/2026): "Il palazzo che ospita il ramo del mese e' comunque timely anche se l'elemento non coincide" (ramo suo, o portato
+        // dalla stella o dalla porta che ha casa nel palazzo del ramo del mese). QMDJ_BIL_SEME_MESEOSPITE=false spegne.
+        var PBm = { '子':1,'丑':8,'寅':8,'卯':3,'辰':4,'巳':4,'午':9,'未':2,'申':2,'酉':7,'戌':6,'亥':6 }, STH = { Grass:2, Rice:1, Aggressor:3, Assistant:4, Heart:6, Pillar:7, Official:8, Hero:9 }, DHm = { Rest:1, Birth:8, Injury:3, Delusion:4, View:9, Death:2, Shocking:7, Open:6 };
+        var ospitaMese = function (q) { var pm = PBm[c.mese[1]], d = c.palaces[q]; return q === pm || STH[d.star] === pm || DHm[d.doorName || d.door] === pm; };
+        var untS = function (q) { if (W.QMDJ_BIL_SEME_MESEOSPITE !== false && ospitaMese(q)) return false; return tempo(PEL[q], BEL[c.mese[1]]) < (W.QMDJ_BIL_SEME_UNT === 'controllo' ? 2 : 3); }   /* Edu 03/12 ("Non sai piu' che significa untimely??"): timely = stesso elemento del mese o generato dal mese; tutto il resto e' untimely (anche il palazzo che genera il mese) */, autoNeg = W.QMDJ_BIL_SEME_AUTO === 'negativo';
         var zfT = !autoNeg && zfS && !untS(zfS), tyT = !autoNeg && tyS && !untS(tyS);
         // 'stretto': timely solo se il palazzo ha l'elemento del mese o ne e' generato; il palazzo che genera il mese (ne' timely ne' untimely) tace.
         var medS = function (q) { return W.QMDJ_BIL_SEME_TIMELY === 'stretto' && tempo(PEL[q], BEL[c.mese[1]]) === 2; };
         var BASE_S = { completoZF: [1, 'compatta nello ZF'], completoTY: [-1, 'compatta nel TY'], autoZF: zfT ? [1, 'autoclash che eccita lo ZF timely'] : [-1, autoNeg ? 'autoclash dello ZF' : 'autoclash che deprime lo ZF untimely'], autoTY: tyT ? [-1, 'autoclash che eccita il TY timely'] : [1, autoNeg ? 'autoclash del TY' : 'autoclash che deprime il TY untimely'], drenaZF: [-1, 'attiva il palazzo che lo ZF genera'] };
+        // S95 (USDJPY 19/12/2024, seme Ji You, autoclash dello ZF Qian untimely nel mese Zi, 277 pip con il trend): il TY sta in Li, morto
+        // d'inverno e clashato dal ramo del mese: lo ZF depresso resta comunque piu' forte. L'autoclash che deprime lo ZF untimely non conta
+        // se il TY e' ancora piu' untimely nel mese. PROVA MIA, SPENTA (QMDJ_BIL_SEME_RELATIVO=true): dal 2024 -248 pip, su 39 carte cambiate 6 giuste.
+        if (W.QMDJ_BIL_SEME_RELATIVO === true && !autoNeg && zfS && tyS && !zfT && tempo(PEL[tyS], BEL[c.mese[1]]) < tempo(PEL[zfS], BEL[c.mese[1]])) delete BASE_S.autoZF;
+        // S95 (Edu 03/12/2026 su USDJPY 19/12/2024: "l'autoclash eccita il commander e il trend prosegue con forza"): ZF untimely ma TY ancora
+        // piu' untimely nel mese -> l'autoclash eccita lo ZF (segue). QMDJ_BIL_SEME_ECCITA='relativo' accende (prova).
+        // QMDJ_BIL_SEME_ECCITA='commander': il tempo dello ZF si legge sullo stelo del Commander nel cielo del suo palazzo (Ren acqua nel mese Zi = timely).
+        // S95 (Edu 03/12/2026, USDJPY 19/12/2024): "qui hai solo due contendenti, lo ZF e il TY ... ragionare con il principio della bilancia: vince
+        // l'altro piatto se pesa di piu'. Ma se il tuo piatto pesa poco e l'altro di meno vince il tuo"; "il palazzo che ospita il ramo del mese e'
+        // comunque timely". ACCESA (default; QMDJ_BIL_SEME_ECCITA='palazzo' torna alla regola del palazzo): l'autoclash (sullo ZF o sul TY) eccita il piatto piu' pesante nel mese e deprime il
+        // piu' leggero: ZF piu' timely del TY -> segue, meno -> non segue; pari -> regola del palazzo timely/untimely.
+        if ((W.QMDJ_BIL_SEME_ECCITA || 'bilancia') === 'bilancia' && !autoNeg && zfS && tyS && zfS !== tyS) {
+          var PBm = { '子':1,'丑':8,'寅':8,'卯':3,'辰':4,'巳':4,'午':9,'未':2,'申':2,'酉':7,'戌':6,'亥':6 };
+          var pesoM = function (q) { var t = tempo(PEL[q], BEL[c.mese[1]]); return PBm[c.mese[1]] === q ? Math.max(t, 3) : t; };
+          var pz = pesoM(zfS), pt = pesoM(tyS);
+          if (pz !== pt) { var segueB = pz > pt, ttB = segueB ? 'lo ZF pesa piu\' del TY nel mese' : 'il TY pesa piu\' dello ZF nel mese';
+            BASE_S.autoZF = [segueB ? 1 : -1, 'autoclash dello ZF: ' + ttB]; BASE_S.autoTY = [segueB ? 1 : -1, 'autoclash del TY: ' + ttB]; } }
+        if (W.QMDJ_BIL_SEME_ECCITA === 'commander' && !autoNeg && zfS) { var SELc = { '甲':'L','乙':'L','丙':'F','丁':'F','戊':'E','己':'E','庚':'M','辛':'M','壬':'W','癸':'W' }, stZ = c.palaces[zfS].tiH;
+          if (stZ && SELc[stZ]) { var tZc = tempo(SELc[stZ], BEL[c.mese[1]]) >= 3; BASE_S.autoZF = tZc ? [1, 'autoclash che eccita il Commander timely'] : [-1, 'autoclash che deprime il Commander untimely']; } }
+        if (W.QMDJ_BIL_SEME_ECCITA === 'relativo' && !autoNeg && zfS && tyS && !zfT && tempo(PEL[tyS], BEL[c.mese[1]]) < tempo(PEL[zfS], BEL[c.mese[1]])) BASE_S.autoZF = [1, 'autoclash che eccita lo ZF (il TY e\' piu\' untimely)'];
+        // S95 (USDJPY 19/12/2024): prova mia, SPENTA. Edu (03/12/2026): "You potrebbe stare in Pillar o Shocking" -> il ramo portato da
+        // stella o porta vale. QMDJ_BIL_SEME_PORTATO=false toglie l'autoclash portato dalla voce del seme (dal 2024 +959 pip, prima -481).
+        if (W.QMDJ_BIL_SEME_PORTATO === false) { if (oS.autoZFlato === 'portato') delete BASE_S.autoZF; if (oS.autoTYlato === 'portato') delete BASE_S.autoTY; }
         if (!autoNeg && zfS && medS(zfS)) delete BASE_S.autoZF; if (!autoNeg && tyS && medS(tyS)) delete BASE_S.autoTY;
         var semeV = W.QMDJ_BIL_SEME_SOLO || 'base', visS = {}, FS = semeV === 'base' ? [{ completoZF: BASE_S.completoZF, completoTY: BASE_S.completoTY, autoZF: BASE_S.autoZF, autoTY: BASE_S.autoTY }] : semeV === 'ruoli' ? [BASE_S] : [BASE_S, FOR_ORE];   // default 'base' (compatta/autoclash di ZF e TY, le parole di Edu); 'ruoli' anche il drenaggio, 'tutte' anche le forme delle ore (prove mie). Sei anni sopra 10 pip, pip prima del 2024 · dal 2024: spenta 9.304 · 3.791; base 7.641 · 4.865; ruoli 6.597 · 4.824; tutte 6.831 · 4.784
         FS.forEach(function (F) { for (var fk in F) if (F[fk] && oS[fk] && !visS[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(F[fk][0] < 0 && oS.tyVuotoPena && TYVINCE_ORE[fk]) && !(F[fk][0] > 0 && oS.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(F[fk][0] > 0 && fyS)) { visS[fk] = 1; vS += F[fk][0]; nS.push(F[fk][1]); } });
