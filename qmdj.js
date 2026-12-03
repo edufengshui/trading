@@ -1080,6 +1080,10 @@
   // S92 (Edu 02/12/2026: "Vorrei aprire le posizioni nelle ore indicate nelle carte OAP per tenerle fino alla fine"). Le ore della carta
   // una per una, con gli stessi filtri della voce "ore della carta" della bilancia: per ogni ora cinese (01-19 GMT) la somma dei versi delle
   // forme; se e' diversa da zero l'ora e' segnata, col verso del trade (trend se segue, opposto se non segue). Va ai segnali dell'EA.
+  // S94 (Edu 03/12/2026, "Si"): drenaZFauto (autoclash nel palazzo che lo ZF genera, traduzione mia di EURJPY 09/12/2025) e' neutra sui sei
+  // anni e il 03/12/2026 ha dato 6 ingressi su 10, contro Lio su EURJPY e contro il qimen su NZDUSD: fuori dagli ingressi delle ore finche'
+  // una carta non la restringe. In bilancia resta com'era. QMDJ_ORE_INGRESSO_DRENAAUTO=true la rimette negli ingressi.
+  var FUORI_INGRESSO = { drenaZFauto: 1 };
   function oreCarta(c, trend) {
     if (!c || c.tipo !== 'oraria' || (trend !== 'LONG' && trend !== 'SHORT')) return [];
     var QOr = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
@@ -1087,7 +1091,7 @@
     var opp = trend === 'LONG' ? 'SHORT' : 'LONG', fyTot = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c), out = [];
     for (var h = 1; h <= 9; h++) { var o = OQ[h]; if (!o || (o.bloccataStagione && W.QMDJ_BIL_ORE_BLOCCO === true)) continue;
       var v = 0, nomi = [];
-      for (var fk in FOR_ORE) if (o[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(FOR_ORE[fk][0] < 0 && o.tyVuotoPena && TYVINCE_ORE[fk]) && !(FOR_ORE[fk][0] > 0 && o.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(FOR_ORE[fk][0] > 0 && fyTot)) { v += FOR_ORE[fk][0]; nomi.push(FOR_ORE[fk][1]); }
+      for (var fk in FOR_ORE) if (o[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(FUORI_INGRESSO[fk] && W.QMDJ_ORE_INGRESSO_DRENAAUTO !== true) && !(FOR_ORE[fk][0] < 0 && o.tyVuotoPena && TYVINCE_ORE[fk]) && !(FOR_ORE[fk][0] > 0 && o.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(FOR_ORE[fk][0] > 0 && fyTot)) { v += FOR_ORE[fk][0]; nomi.push(FOR_ORE[fk][1]); }
       if (v) out.push({ ora_gmt: 2 * h - 1, pilastro: o.pilastro, dir: v > 0 ? trend : opp, segue: v > 0, forme: nomi }); }
     return out; }
 
