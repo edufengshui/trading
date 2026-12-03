@@ -1426,7 +1426,7 @@
       // Lettura mia su USDJPY 30/10/2025 (stessi palazzi, 133 con): li' Gen e' vuoto coi vuoti dell'ora -> il cavallo vuoto non corre, tace.
       // QMDJ_BIL_CAVALLO_TERZO=false spegne; QMDJ_BIL_CAVALLO_VUOTO=false toglie la condizione del vuoto.
       else if (W.QMDJ_BIL_CAVALLO_TERZO !== false && qm) { var OPc = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 }, vuotoC = false;
-        // S96, lettura mia su USDJPY 23/10/2024 (155 con, da validare): Gen e' vuoto per Chou (vuoti del giorno Geng Shen) ma il cavallo Yin non e'
+        // S96, lettura mia su USDJPY 23/10/2024 (155 con), CONFERMATA da Edu 03/12/2026 ("Hai trovato la risposta da solo, bravo"): Gen e' vuoto per Chou (vuoti del giorno Geng Shen) ma il cavallo Yin non e'
         // vuoto, e il cavallo corre (genera lo ZF in Dui e drena il TY in Li: segue). In USDJPY 30/10/2025 era vuoto proprio Yin (vuoti dell'ora
         // Ding Wei) e il cavallo non ha corso. Quindi conta il vuoto del RAMO del cavallo, non del palazzo. QMDJ_BIL_CAVALLO_VUOTO='palazzo' rimette
         // il vuoto del palazzo (S95).
