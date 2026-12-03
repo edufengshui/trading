@@ -1349,6 +1349,20 @@
     // (qmdj_ore.js), dalle 01 alle 19 GMT, ognuna una volta, col suo verso: una voce "ore della carta" di peso 1 col verso della somma.
     // Misura (qmdj_lavoro/ore_bilancia.js, sei anni, giornate sopra 10 pip, prima del 2024 · dal 2024): bilancia 53,1% · 52,3% -> 52,7% · 53,7%.
     // QMDJ_BIL_ORE=false la spegne; QMDJ_BIL_ORE_PESO cambia il peso.
+    // S94 (Edu 03/12/2026, EURJPY 14/10/2026 seme Bing Shen, compatto in Kun con lo ZF: segue anche se lo ZF genera il TY; GBPUSD stessa
+    // carta, seme Ji Hai, non segue): "se il seme e' compatto in un palazzo, questo puo' essere influente nell'interpretazione (dipende da cosa
+    // fa questo palazzo nella carta), lo stesso in senso negativo se fa autoclash". Voce "ora del seme": l'ora della carta (anche fuori
+    // dalle 01-19 GMT) letta con le forme delle ore + compatta nello ZF (segue) o nel TY (non segue), autoclash dello ZF (non segue) o del TY
+    // (segue), ora che attiva il palazzo che lo ZF genera (non segue). Peso 1, verso della somma. QMDJ_BIL_SEME=false spegne.
+    if (W.QMDJ_BIL_SEME !== false && c.tipo === 'oraria') { var QOs = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
+      var OQs = null; try { OQs = QOs && QOs.ore ? QOs.ore(c, null) : null; } catch (e) { OQs = null; }
+      var oS = OQs ? OQs['子丑寅卯辰巳午未申酉戌亥'.indexOf(c.pilastro[1])] : null;
+      if (oS) { var vS = 0, nS = [], fyS = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c);
+        var BASE_S = { completoZF: [1, 'compatta nello ZF'], completoTY: [-1, 'compatta nel TY'], autoZF: [-1, 'autoclash dello ZF'], autoTY: [1, 'autoclash del TY'], drenaZF: [-1, 'attiva il palazzo che lo ZF genera'] };
+        var semeV = W.QMDJ_BIL_SEME_SOLO || 'base', visS = {}, FS = semeV === 'base' ? [{ completoZF: BASE_S.completoZF, completoTY: BASE_S.completoTY, autoZF: BASE_S.autoZF, autoTY: BASE_S.autoTY }] : semeV === 'ruoli' ? [BASE_S] : [BASE_S, FOR_ORE];   // default 'base' (compatta/autoclash di ZF e TY, le parole di Edu); 'ruoli' anche il drenaggio, 'tutte' anche le forme delle ore (prove mie). Sei anni sopra 10 pip, pip prima del 2024 · dal 2024: spenta 9.304 · 3.791; base 7.641 · 4.865; ruoli 6.597 · 4.824; tutte 6.831 · 4.784
+        FS.forEach(function (F) { for (var fk in F) if (oS[fk] && !visS[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(F[fk][0] < 0 && oS.tyVuotoPena && TYVINCE_ORE[fk]) && !(F[fk][0] > 0 && oS.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(F[fk][0] > 0 && fyS)) { visS[fk] = 1; vS += F[fk][0]; nS.push(F[fk][1]); } });
+        if (vS) metti('ora del seme', 'ora del seme ' + c.pilastro + ': ' + nS.join(', ') + (vS > 0 ? ' -> segue' : ' -> non segue'), vS > 0 ? trend : opp, W.QMDJ_BIL_SEME_PESO || 1);
+        else if (nS.length) voci.push({ k: 'ora del seme', t: 'ora del seme ' + c.pilastro + ': ' + nS.join(', ') + ' (si annullano)', dir: null, peso: 0 }); } }
     if (W.QMDJ_BIL_ORE !== false && c.tipo === 'oraria') { var QOr = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
       var FOR = FOR_ORE;
       // Edu 02/12/2026 (EURJPY 09/12/2025): col TY vuoto e penalizzato le forme che fanno vincere il TY non agiscono.
