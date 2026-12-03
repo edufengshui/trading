@@ -1490,6 +1490,11 @@
           var pesoM = function (q) { var t = tempo(PEL[q], BEL[c.mese[1]]); return PBm[c.mese[1]] === q ? Math.max(t, 3) : t; };
           var pz = pesoM(zfS), pt = pesoM(tyS);
           if (pz !== pt) { var segueB = pz > pt, ttB = segueB ? 'lo ZF pesa piu\' del TY nel mese' : 'il TY pesa piu\' dello ZF nel mese';
+            // S96, lettura mia su USDJPY 17/07/2024 (seme Ji Chou, autoclash di ZF Dui e TY Kun nel mese Wei, 220 con il trend): la bilancia di
+            // Edu viene da una carta di due contendenti (USDJPY 19/12/2024, TY Li che controlla lo ZF Qian). Qui il TY GENERA lo ZF: il TY piu'
+            // pesante, eccitato, passa il qi allo ZF -> segue. Non se il TY ha un clash interno (USDJPY 07/08/2024, stessi palazzi, 198
+            // contro: Xin sopra Yi in Kun, il qi si disperde; e' gia' la regola dello ZFTY "il TY genera lo ZF ma ha un clash interno"). DA VALIDARE. QMDJ_BIL_SEME_GENERA=false spegne.
+            if (!segueB && W.QMDJ_BIL_SEME_GENERA !== false && GEN[PEL[tyS]] === PEL[zfS] && !clashInterno(c, tyS)) { segueB = true; ttB = 'il TY pesa piu\' dello ZF nel mese ma lo genera: l\'eccitazione passa allo ZF'; }
             BASE_S.autoZF = [segueB ? 1 : -1, 'autoclash dello ZF: ' + ttB]; BASE_S.autoTY = [segueB ? 1 : -1, 'autoclash del TY: ' + ttB]; } }
         if (W.QMDJ_BIL_SEME_ECCITA === 'commander' && !autoNeg && zfS) { var SELc = { '甲':'L','乙':'L','丙':'F','丁':'F','戊':'E','己':'E','庚':'M','辛':'M','壬':'W','癸':'W' }, stZ = c.palaces[zfS].tiH;
           if (stZ && SELc[stZ]) { var tZc = tempo(SELc[stZ], BEL[c.mese[1]]) >= 3; BASE_S.autoZF = tZc ? [1, 'autoclash che eccita il Commander timely'] : [-1, 'autoclash che deprime il Commander untimely']; } }
@@ -1497,6 +1502,9 @@
         // S95 (USDJPY 19/12/2024): prova mia, SPENTA. Edu (03/12/2026): "You potrebbe stare in Pillar o Shocking" -> il ramo portato da
         // stella o porta vale. QMDJ_BIL_SEME_PORTATO=false toglie l'autoclash portato dalla voce del seme (dal 2024 +959 pip, prima -481).
         if (W.QMDJ_BIL_SEME_PORTATO === false) { if (oS.autoZFlato === 'portato') delete BASE_S.autoZF; if (oS.autoTYlato === 'portato') delete BASE_S.autoTY; }
+        // S96, lettura mia su USDJPY 27/11/2024 (seme Gui Wei compatto in Kun, TY con la porta Death, 184 con il trend; l'ora Gui Wei 6 pip):
+        // la porta Death nel palazzo del TY "non porta benefici" (Edu): il seme compatto nel TY non lo rafforza. DA VALIDARE. QMDJ_SEME_DEATH=false spegne.
+        if (W.QMDJ_SEME_DEATH !== false && tyS && c.palaces[tyS].doorCode === 'Si') delete BASE_S.completoTY;
         if (!autoNeg && zfS && medS(zfS)) delete BASE_S.autoZF; if (!autoNeg && tyS && medS(tyS)) delete BASE_S.autoTY;
         var semeV = W.QMDJ_BIL_SEME_SOLO || 'base', visS = {}, FS = semeV === 'base' ? [{ completoZF: BASE_S.completoZF, completoTY: BASE_S.completoTY, autoZF: BASE_S.autoZF, autoTY: BASE_S.autoTY }] : semeV === 'ruoli' ? [BASE_S] : [BASE_S, FOR_ORE];   // default 'base' (compatta/autoclash di ZF e TY, le parole di Edu); 'ruoli' anche il drenaggio, 'tutte' anche le forme delle ore (prove mie). Sei anni sopra 10 pip, pip prima del 2024 · dal 2024: spenta 9.304 · 3.791; base 7.641 · 4.865; ruoli 6.597 · 4.824; tutte 6.831 · 4.784
         FS.forEach(function (F) { for (var fk in F) if (F[fk] && oS[fk] && !visS[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(F[fk][0] < 0 && oS.tyVuotoPena && TYVINCE_ORE[fk]) && !(F[fk][0] > 0 && oS.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(F[fk][0] > 0 && fyS)) { visS[fk] = 1; vS += F[fk][0]; nS.push(F[fk][1]); } });
