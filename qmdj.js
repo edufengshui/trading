@@ -1364,9 +1364,17 @@
       if (zfS) for (zS = 1; zS <= 9; zS++) if (zS !== 5 && c.palaces[zS].star === HOMES[zfS]) tyS = zS;
       if (zfS && zfS === tyS && W.QMDJ_BIL_SEME_STESSO !== true) oS = null;
       if (oS) { var vS = 0, nS = [], fyS = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c);
-        var BASE_S = { completoZF: [1, 'compatta nello ZF'], completoTY: [-1, 'compatta nel TY'], autoZF: [-1, 'autoclash dello ZF'], autoTY: [1, 'autoclash del TY'], drenaZF: [-1, 'attiva il palazzo che lo ZF genera'] };
+        // Edu 03/12/2026: "L'autoclash eccita un palazzo timely ma deprime uno untimely". Untimely = il mese controlla il palazzo o il palazzo
+        // controlla il mese (come nelle ore). ZF timely eccitato: segue; ZF untimely depresso: non segue; per il TY il contrario.
+        // QMDJ_BIL_SEME_AUTO='negativo' rimette la prima versione (autoclash sempre negativo per il palazzo).
+        var untS = function (q) { return tempo(PEL[q], BEL[c.mese[1]]) <= 1; }, autoNeg = W.QMDJ_BIL_SEME_AUTO === 'negativo';
+        var zfT = !autoNeg && zfS && !untS(zfS), tyT = !autoNeg && tyS && !untS(tyS);
+        // 'stretto': timely solo se il palazzo ha l'elemento del mese o ne e' generato; il palazzo che genera il mese (ne' timely ne' untimely) tace.
+        var medS = function (q) { return W.QMDJ_BIL_SEME_TIMELY === 'stretto' && tempo(PEL[q], BEL[c.mese[1]]) === 2; };
+        var BASE_S = { completoZF: [1, 'compatta nello ZF'], completoTY: [-1, 'compatta nel TY'], autoZF: zfT ? [1, 'autoclash che eccita lo ZF timely'] : [-1, autoNeg ? 'autoclash dello ZF' : 'autoclash che deprime lo ZF untimely'], autoTY: tyT ? [-1, 'autoclash che eccita il TY timely'] : [1, autoNeg ? 'autoclash del TY' : 'autoclash che deprime il TY untimely'], drenaZF: [-1, 'attiva il palazzo che lo ZF genera'] };
+        if (!autoNeg && zfS && medS(zfS)) delete BASE_S.autoZF; if (!autoNeg && tyS && medS(tyS)) delete BASE_S.autoTY;
         var semeV = W.QMDJ_BIL_SEME_SOLO || 'base', visS = {}, FS = semeV === 'base' ? [{ completoZF: BASE_S.completoZF, completoTY: BASE_S.completoTY, autoZF: BASE_S.autoZF, autoTY: BASE_S.autoTY }] : semeV === 'ruoli' ? [BASE_S] : [BASE_S, FOR_ORE];   // default 'base' (compatta/autoclash di ZF e TY, le parole di Edu); 'ruoli' anche il drenaggio, 'tutte' anche le forme delle ore (prove mie). Sei anni sopra 10 pip, pip prima del 2024 · dal 2024: spenta 9.304 · 3.791; base 7.641 · 4.865; ruoli 6.597 · 4.824; tutte 6.831 · 4.784
-        FS.forEach(function (F) { for (var fk in F) if (oS[fk] && !visS[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(F[fk][0] < 0 && oS.tyVuotoPena && TYVINCE_ORE[fk]) && !(F[fk][0] > 0 && oS.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(F[fk][0] > 0 && fyS)) { visS[fk] = 1; vS += F[fk][0]; nS.push(F[fk][1]); } });
+        FS.forEach(function (F) { for (var fk in F) if (F[fk] && oS[fk] && !visS[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(F[fk][0] < 0 && oS.tyVuotoPena && TYVINCE_ORE[fk]) && !(F[fk][0] > 0 && oS.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(F[fk][0] > 0 && fyS)) { visS[fk] = 1; vS += F[fk][0]; nS.push(F[fk][1]); } });
         if (vS) metti('ora del seme', 'ora del seme ' + c.pilastro + ': ' + nS.join(', ') + (vS > 0 ? ' -> segue' : ' -> non segue'), vS > 0 ? trend : opp, W.QMDJ_BIL_SEME_PESO || 1);
         else if (nS.length) voci.push({ k: 'ora del seme', t: 'ora del seme ' + c.pilastro + ': ' + nS.join(', ') + ' (si annullano)', dir: null, peso: 0 }); } }
     if (W.QMDJ_BIL_ORE !== false && c.tipo === 'oraria') { var QOr = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
