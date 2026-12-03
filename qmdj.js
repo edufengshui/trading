@@ -1364,10 +1364,10 @@
       if (zfS) for (zS = 1; zS <= 9; zS++) if (zS !== 5 && c.palaces[zS].star === HOMES[zfS]) tyS = zS;
       if (zfS && zfS === tyS && W.QMDJ_BIL_SEME_STESSO !== true) oS = null;
       if (oS) { var vS = 0, nS = [], fyS = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c);
-        // Edu 03/12/2026: "L'autoclash eccita un palazzo timely ma deprime uno untimely". Untimely = il mese controlla il palazzo o il palazzo
-        // controlla il mese (come nelle ore). ZF timely eccitato: segue; ZF untimely depresso: non segue; per il TY il contrario.
+        // Edu 03/12/2026: "L'autoclash eccita un palazzo timely ma deprime uno untimely". Timely = il palazzo ha l'elemento del mese o ne e' generato;
+        // untimely tutto il resto. ZF timely eccitato: segue; ZF untimely depresso: non segue; per il TY il contrario.
         // QMDJ_BIL_SEME_AUTO='negativo' rimette la prima versione (autoclash sempre negativo per il palazzo).
-        var untS = function (q) { return tempo(PEL[q], BEL[c.mese[1]]) <= 1; }, autoNeg = W.QMDJ_BIL_SEME_AUTO === 'negativo';
+        var untS = function (q) { return tempo(PEL[q], BEL[c.mese[1]]) < (W.QMDJ_BIL_SEME_UNT === 'controllo' ? 2 : 3); }   /* Edu 03/12 ("Non sai piu' che significa untimely??"): timely = stesso elemento del mese o generato dal mese; tutto il resto e' untimely (anche il palazzo che genera il mese) */, autoNeg = W.QMDJ_BIL_SEME_AUTO === 'negativo';
         var zfT = !autoNeg && zfS && !untS(zfS), tyT = !autoNeg && tyS && !untS(tyS);
         // 'stretto': timely solo se il palazzo ha l'elemento del mese o ne e' generato; il palazzo che genera il mese (ne' timely ne' untimely) tace.
         var medS = function (q) { return W.QMDJ_BIL_SEME_TIMELY === 'stretto' && tempo(PEL[q], BEL[c.mese[1]]) === 2; };
