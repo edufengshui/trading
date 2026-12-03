@@ -1212,8 +1212,13 @@
     // sopra tre indicazioni contrarie), solo stelle e steli 1. Se un ponte l'ha superato (28/10) non pesa.
     var OPf = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 }, fyS = true; for (k in OPf) if (c.palaces[k].tiH !== c.palaces[OPf[k]].diH) { fyS = false; break; }
     var fySup = /fan yin superato/.test((zb && zb.giornoOra && zb.giornoOra.motivo) || '');
-    if (fanYinTotale(c)) metti('fan yin totale', 'fan yin totale (stelle, steli e porte nel palazzo di fronte) -> non segue', opp, due ? 3 : 1);
-    else if (due && fyS && !fySup) metti('fan yin di stelle e steli', 'fan yin di sole stelle e steli (le porte no): pesa meno del totale -> non segue', opp, 1);
+    // S94 (Edu 03/12/2026, GBPUSD 03/12/2026): "il fan yin significa piu' che altro che l'indice balla molto [...] credevo che tu l'avessi
+    // tolto dal punteggio". Il fan yin NON vota: resta scritto fra le voci come avviso (peso 0). QMDJ_BIL_FANYIN_VOTA=true rimette i pesi.
+    if (W.QMDJ_BIL_FANYIN_VOTA === true) {
+      if (fanYinTotale(c)) metti('fan yin totale', 'fan yin totale (stelle, steli e porte nel palazzo di fronte) -> non segue', opp, due ? 3 : 1);
+      else if (due && fyS && !fySup) metti('fan yin di stelle e steli', 'fan yin di sole stelle e steli (le porte no): pesa meno del totale -> non segue', opp, 1);
+    } else if (fanYinTotale(c)) voci.push({ k: 'fan yin totale', t: 'fan yin totale (stelle, steli e porte nel palazzo di fronte): il cross balla molto, non dice il verso', dir: null, peso: 0 });
+    else if (due && fyS && !fySup) voci.push({ k: 'fan yin di stelle e steli', t: 'fan yin di sole stelle e steli: il cross balla, non dice il verso', dir: null, peso: 0 });
     // STATO DEL PALAZZO degli attori (S79). Edu 25/11: il clash interno "pesa su chiunque stia in quel palazzo"; "Dui e' pure debole".
     // Estensione di Claude, SPENTA (QMDJ_BIL_STATO=true l'accende): misurata il 25/11, non migliora (carte giuste 52,7% -> 51,8% · 51,9% -> 52,3%): palazzo debole nel mese per ZF e TY; clash interno, palazzo
     // debole e vuoti del giorno per DS e HS quando non stanno nel palazzo di ZF o TY; TY toccato dai vuoti del giorno.
