@@ -1088,7 +1088,7 @@
   // S92 (02/12/2026): le forme delle ore della carta, col loro verso (1 segue, -1 non segue), usate dalla bilancia e da oreCarta.
   var FOR_ORE = { attivaPonteZF: [1, 'ponte TY -> ZF'], portaCombinaZFctl: [1, 'ramo portato nello ZF con stelo che si combina col Commander'], attivaCmdTYvuoto: [1, 'Commander compatto, TY vuoto'], attivaCmdTYdebole: [1, 'Commander compatto, TY debole'], sollecitaZF: [1, 'ZF timely sollecitato'],
         richiamaCmd: [1, 'stelo passivo richiama'], stimolaZF: [1, 'ZF stimolato da fronte'], colpiscePonteTY: [1, 'ponte View colpito'], autoTYgenera: [1, 'autoclash del TY che genera lo ZF'],
-        eliminaCmd: [-1, 'Commander eliminato'], clashaZFView: [-1, 'ora compatta con View clasha lo ZF'], oraNelTY: [-1, 'ora che vive nel palazzo del TY'], colpisceZFoppostoCtl: [-1, 'ramo portato di fronte allo ZF con stelo che si combina col Commander'], cmdLegatoAttivaTY: [-1, 'Commander legato, TY attivato'], attivaCmdGeneraTY: [-1, 'Commander attivo genera il TY'], attivaPonteTY: [-1, 'ponte ZF -> TY'],
+        drenaZFdata: [-1, 'ora nel palazzo della data che drena lo ZF'], eliminaCmd: [-1, 'Commander eliminato'], clashaZFView: [-1, 'ora compatta con View clasha lo ZF'], oraNelTY: [-1, 'ora che vive nel palazzo del TY'], colpisceZFoppostoCtl: [-1, 'ramo portato di fronte allo ZF con stelo che si combina col Commander'], cmdLegatoAttivaTY: [-1, 'Commander legato, TY attivato'], attivaCmdGeneraTY: [-1, 'Commander attivo genera il TY'], attivaPonteTY: [-1, 'ponte ZF -> TY'],
         generaIntero: [-1, 'ora che genera chi e\' intero'], rafforzaZF: [1, 'ZF rafforzato col TY vuoto e penalizzato'], attaccaZF: [-1, 'ora di fronte nutrita dal TY attacca lo ZF'], bloccaZF: [-1, 'ZF bloccato da combinazione'], drenaZFauto: [-1, 'autoclash nel palazzo che lo ZF genera'], drenaZFgiornoMese: [-1, 'palazzo del mese che drena lo ZF'], portatoZF: [-1, 'ZF cede al TY'], riempieZFvuotoVota: [1, 'ora del Commander fa uscire lo ZF dal vuoto'], drenaTY: [1, 'ora che attiva il palazzo che il TY debole genera'] };
   var TYVINCE_ORE = { attivaPonteTY: 1, colpisceZFoppostoCtl: 1, portatoZF: 1, oraNelTY: 1, cmdLegatoAttivaTY: 1, attivaCmdGeneraTY: 1, clashaZFView: 1 };
   // S92 (02/12/2026, detto a Edu: "forme troppo larghe"): tre forme cablate da Claude piu' larghe della lettura di Edu, che sui sei anni non
@@ -1244,6 +1244,13 @@
         var tZ3 = triP(zf), tT3 = W.QMDJ_BIL_TRIGONO_TY === true ? triP(ty) : null;
         if (tZ3 && !tT3) metti('trigono nello ZF', 'lo ZF (' + NOMEP[zf] + ') ha il trigono ' + tZ3 + ' nel suo palazzo: e\' forte -> segue', trend);
         else if (tT3 && !tZ3) metti('trigono nel TY', 'il TY (' + NOMEP[ty] + ') ha il trigono ' + tT3 + ' nel suo palazzo: e\' forte -> non segue', opp); }
+      // S96, Edu 03/12/2026 (EURJPY 12/02/2025, 201 contro; Zhi Shi in Qian, metallo, TY in Kan, acqua): "TY generato dal ZS". Il palazzo dello
+      // Zhi Shi (non quello dello ZF ne' del TY) genera il TY -> non segue. QMDJ_BIL_ZS_GENERA=false spegne. Lato ZF (lo Zhi Shi genera lo ZF ->
+      // segue): estensione mia per simmetria, SPENTA (QMDJ_BIL_ZS_GENERA_ZF=true).
+      if (W.QMDJ_BIL_ZS_GENERA !== false) { var zsG = null; for (var kZs = 1; kZs <= 9; kZs++) if (kZs !== 5 && c.palaces[kZs].zhiShi) zsG = kZs;
+        if (zsG && zsG !== zf && zsG !== ty) {
+          if (GEN[PEL[zsG]] === PEL[ty]) metti('Zhi Shi genera TY', 'lo Zhi Shi (' + NOMEP[zsG] + ') genera il TY (' + NOMEP[ty] + ') -> non segue', opp);
+          else if (W.QMDJ_BIL_ZS_GENERA_ZF === true && GEN[PEL[zsG]] === PEL[zf]) metti('Zhi Shi genera ZF', 'lo Zhi Shi (' + NOMEP[zsG] + ') genera lo ZF (' + NOMEP[zf] + ') -> segue', trend); } }
       if (CTL[PEL[zf]] === PEL[ty]) { var f = tyDebole(c, zf, ty);
         for (k = 0; k < f.length; k++) if (f[k] !== 'clash interno') metti('TY: ' + f[k], 'lo ZF controlla il TY e ' + f[k] + ' -> segue', trend); }
     }
@@ -1519,6 +1526,12 @@
         if (W.QMDJ_BIL_SEME_PORTATO === false) { if (oS.autoZFlato === 'portato') delete BASE_S.autoZF; if (oS.autoTYlato === 'portato') delete BASE_S.autoTY; }
         // S96, lettura mia su USDJPY 27/11/2024 (seme Gui Wei compatto in Kun, TY con la porta Death, 184 con il trend; l'ora Gui Wei 6 pip):
         // la porta Death nel palazzo del TY "non porta benefici" (Edu): il seme compatto nel TY non lo rafforza. DA VALIDARE. QMDJ_SEME_DEATH=false spegne.
+        // S96 (Edu 03/12/2026, EURJPY 12/02/2025, 201 contro): "TY generato dal ZS con il seme compatto su Kan che clasha ZF". Il seme compatto nel TY
+        // vale anche col ramo portato da stella o porta; se il TY sta di fronte allo ZF lo clasha: non segue, e l'autoclash dello ZF (lo stesso ramo
+        // che cade nel TY) non lo eccita. QMDJ_BIL_SEME_OPPOSTO=false spegne.
+        var cTYp = oS.completoTY || (W.QMDJ_BIL_SEME_OPPOSTO !== false && oS.completoTYportato);
+        if (W.QMDJ_BIL_SEME_OPPOSTO !== false && cTYp && zfS && tyS) { var OPs = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 };
+          if (OPs[zfS] === tyS) { BASE_S.completoTY = [-1, 'compatta nel TY, di fronte allo ZF: lo clasha']; delete BASE_S.autoZF; oS = Object.assign({}, oS, { completoTY: true }); } }
         if (W.QMDJ_SEME_DEATH !== false && tyS && c.palaces[tyS].doorCode === 'Si') delete BASE_S.completoTY;
         if (!autoNeg && zfS && medS(zfS)) delete BASE_S.autoZF; if (!autoNeg && tyS && medS(tyS)) delete BASE_S.autoTY;
         var semeV = W.QMDJ_BIL_SEME_SOLO || 'base', visS = {}, FS = semeV === 'base' ? [{ completoZF: BASE_S.completoZF, completoTY: BASE_S.completoTY, autoZF: BASE_S.autoZF, autoTY: BASE_S.autoTY }] : semeV === 'ruoli' ? [BASE_S] : [BASE_S, FOR_ORE];   // default 'base' (compatta/autoclash di ZF e TY, le parole di Edu); 'ruoli' anche il drenaggio, 'tutte' anche le forme delle ore (prove mie). Sei anni sopra 10 pip, pip prima del 2024 · dal 2024: spenta 9.304 · 3.791; base 7.641 · 4.865; ruoli 6.597 · 4.824; tutte 6.831 · 4.784

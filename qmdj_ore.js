@@ -155,6 +155,10 @@
         if (pty !== pc || !o.autoTY) { if (inPal(pc) && clP(pc)) { o.autoZF = true; o.autoZFlato = 'stelo'; }
           else if (PB[pc].indexOf(BR[i]) >= 0 && OPP[pc] && inPal(OPP[pc])) { o.autoZF = true; o.autoZFlato = 'ramo'; } }
         if (pty && pty !== pc && inPal(pty) && PB[pty].indexOf(BR[i]) >= 0) { o.completoTY = true; o.completoTYgenera = GEN[PEL[pty]] === PEL[pc]; }
+        // S96 (Edu 03/12/2026, EURJPY 12/02/2025, seme Ji Chou: Ji nel cielo di Kan, Chou portato dalla porta Birth in Kan): "il seme compatto su
+        // Kan che clasha ZF". Compatta nel TY anche col ramo portato dalla stella o dalla porta del palazzo del TY.
+        if (pty && pty !== pc && inPal(pty) && !o.completoTY) { var dTp = c.palaces[pty];
+          if ((PB[STARHOME[dTp.star]] || '').indexOf(BR[i]) >= 0 || (PB[DOORHOME[dTp.doorName || dTp.door]] || '').indexOf(BR[i]) >= 0) o.completoTYportato = true; }
         // Edu 28/11/2026 (GBPUSD 27/11/2026, Gui Wei): "View in quanto Zhi Shi che clasha la HS, clash che si e' attivato proprio all'ora
         // Gui". viewZS: la porta View e' lo Zhi Shi, il suo palazzo sta di fronte al palazzo dell'HS, e lo stelo dell'ora sta nel CIELO del palazzo
         // di View (Gui sopra Ren in Dui; la terra e' fuori: Ren Wu 11-13 non ha mosso): l'ora accende il clash. Solo indicazione: non decide.
@@ -325,6 +329,11 @@
           var attiva = function (q, st, br) { var o2 = OPP[q]; return PB[q].indexOf(br) >= 0 || (stInP(q, st) && ramiP(q).indexOf(br) >= 0) || (o2 && ((stInP(o2, st) && ramiP(q).indexOf(br) >= 0) || (stInP(q, st) && ramiP(o2).indexOf(br) >= 0))); };
           for (var qO = 1; qO <= 9; qO++) { if (qO === 5 || qO === pc || qO === pty || GEN[PEL[pc]] !== PEL[qO]) continue; if (deathBlocca(c, qO)) { if (attiva(qO, stB, BR[i])) o.deathBlocca = qO; continue; }
             if (attiva(qO, stB, BR[i])) { o.drenaZF = true; o.drenaZFMotivo = stB + BR[i] + ' attiva ' + qO + ', che lo ZF genera: lo ZF perde energia, non segue';
+              // S96 (Edu 03/12/2026, EURJPY 12/02/2025: "Giusta la tua interpretazione che Yi Wei e Bing Shen attivano Kun che drena il ZF"; in Kun lo
+              // stelo del mese Wu nel cielo e lo stelo del giorno Xin nella terra). drenaZFdata: il ramo dell'ora e' un ramo del palazzo che lo ZF
+              // genera e quel palazzo ospita lo stelo del giorno o del mese. QMDJ_ORE_DRENA_DATA=false spegne.
+              if (W.QMDJ_ORE_DRENA_DATA !== false && PB[qO].indexOf(BR[i]) >= 0 && (stInP(qO, stemVisibile(c.giorno)) || stInP(qO, stemVisibile(c.mese)))) { o.drenaZFdata = true;
+                o.drenaZFdataMotivo = stB + BR[i] + ' attiva ' + qO + ', che ospita lo stelo della data e drena lo ZF: non segue'; }
               var gS = stemVisibile(c.giorno), gB = c.giorno[1], oQ = OPP[qO];
               if ((stInP(qO, gS) && ramiP(qO).indexOf(gB) >= 0) || (oQ && ((stInP(qO, gS) && ramiP(oQ).indexOf(gB) >= 0) || (stInP(oQ, gS) && ramiP(qO).indexOf(gB) >= 0)))) { o.drenaZFgiorno = true; if (PB[qO].indexOf(c.mese[1]) >= 0) o.drenaZFgiornoMese = true; } } } }
         // Edu 02/12/2026 (EURJPY 08/12/2025, trend LONG, 66 con; TY Aggressor in Li, fuoco nel mese Zi, clash interno Ji-Ren; Geng Yin 03-05 10 con):
