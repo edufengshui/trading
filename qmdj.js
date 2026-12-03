@@ -164,6 +164,12 @@
     // -> View con un clash interno nel suo palazzo non spinge il cross in su. QMDJ_VIEW_SU_CLASH_INT (default true).
     if (W.QMDJ_VIEW_SU_CLASH_INT !== false && clashInterno(c, vw)) x.push('da un clash interno');
     return x.length ? x : null; }
+  // S95 (Edu 03/12/2026, EURJPY 20/11/2023): "il palazzo ha un clash interno fra Ren e Bing, e un altro fra Ji e Ren nel Tien Pan e questo fa
+  // disperdere il Qi attivo molto piu' di quanto accade al TY su Kun". Conta quanto un palazzo disperde il Qi attivo: 1 per il clash fra
+  // cielo e terra, 1 per il clash fra i due steli del cielo (tian pan), quando ci sono (uno controlla l'altro o si clashano).
+  function disperdeQi(c, p) { var P = c.palaces[p], n = clashInterno(c, p) ? 1 : 0, SE = { '甲':'L','乙':'L','丙':'F','丁':'F','戊':'E','己':'E','庚':'M','辛':'M','壬':'W','癸':'W' };
+    if (P.tiH && P.ti2H && (CLV[P.tiH] === P.ti2H || CLV[P.ti2H] === P.tiH || CTL[SE[P.tiH]] === SE[P.ti2H] || CTL[SE[P.ti2H]] === SE[P.tiH])) n++;
+    return n; }
   function clashInterno(c, p) { var t = c.palaces[p].tiH, e = c.palaces[p].diH; if (W.QMDJ_GENG_BING_CLASH && ((t === '庚' && e === '丙') || (t === '丙' && e === '庚'))) return true; return CLV[t] === e || !!(YIV[t] && YIV[e] && CHV[YIV[t]] === YIV[e]); }
   // Trigono in tomba (Edu 27/10/2026, AUDUSD 14/10: "Ji, Gui e Wu dentro View sono un trigono di fuoco in tomba nel mese Xu"): i rami portati
   // dagli steli del palazzo (六仪: 戊子 己戌 庚申 辛午 壬辰 癸寅; porte e stelle i rami del loro palazzo d'origine) formano un 三合 completo il cui
@@ -901,8 +907,21 @@
       // QMDJ_PAR_TIMELY: 'zfty' (default) | 'off'.
       if ((W.QMDJ_PAR_TIMELY || 'zfty') === 'zfty' && ((g.palGiorno === 8 && g.palOra === 2) || (g.palGiorno === 2 && g.palOra === 8))) {
         var stg = SEAS[c.mese[1]], vinceP = stg === 'W' ? 8 : stg === 'F' ? 2 : null;
+        // S95 (Edu 03/12/2026, EURJPY 20/11/2023, 120 contro): "In tale situazione di assoluta parita' vince il Dun. Il doppio Gui di mese e anno
+        // su Li sta nello Yin Dun in cui si trova il TY, mentre giorno e ora sono equalmente distribuiti". Parita' assoluta (traduzione mia): ZF e
+        // TY paralleli in Gen/Kun e TUTTI E DUE vuoti (coi vuoti del giorno o dell'ora della carta). Allora si contano gli steli di anno, mese,
+        // giorno e ora (cielo) nelle due meta': Yang Dun (Kan Gen Zhen Xun) e Yin Dun (Li Kun Dui Qian). Vince chi ha piu' data nel suo Dun.
+        // QMDJ_PAR_DUN=false spegne.
+        if (W.QMDJ_PAR_DUN !== false && vinceP) { var vz2 = function (q) { try { return vuoto(c, q, vuotiDi(c.giorno)) || vuoto(c, q, vuotiDi(c.pilastro)); } catch (e) { return false; } };
+          // Condizione della parita' (correzione di Edu, 03/12/2026): il palazzo favorito dalla stagione disperde il Qi attivo piu' dell'altro
+          // (clash cielo-terra + clash nel tian pan): il vantaggio della stagione si annulla. QMDJ_PAR_DUN_COND='vuoti' rimette la mia prima
+          // traduzione (tutti e due vuoti).
+          var altroP = vinceP === 8 ? 2 : 8, parita = W.QMDJ_PAR_DUN_COND === 'vuoti' ? (vz2(8) && vz2(2)) : disperdeQi(c, vinceP) > disperdeQi(c, altroP);
+          if (parita) { g.parFav = vinceP; var SEZd = { 1:0, 8:0, 3:0, 4:0, 9:1, 2:1, 7:1, 6:1 }, nD = [0, 0];
+            [c.anno, c.mese, c.giorno, c.pilastro].forEach(function (gz) { var q = gz && palOf(c, stemOf(gz)); if (q) nD[SEZd[q]]++; });
+            if (nD[0] !== nD[1]) vinceP = nD[0] > nD[1] ? 8 : 2, g.parDun = true; else vinceP = null; } }
         if (vinceP) { var sgT = g.palGiorno === vinceP, dirT = sgT ? trend : (trend === 'LONG' ? 'SHORT' : 'LONG'), wbT = wuBirth(c);
-          g.segue = sgT; g.motivo = 'ZF e TY paralleli in Gen e Kun: ' + (vinceP === 8 ? 'd\'inverno vince Gen' : 'd\'estate vince Kun') + (sgT ? ' (ZF: segue)' : ' (TY: non segue)');
+          g.segue = sgT; g.motivo = 'ZF e TY paralleli in Gen e Kun: ' + (g.parDun ? (g.parFav === 8 ? 'Gen' : 'Kun') + ' avrebbe la stagione ma disperde il Qi attivo (clash nel palazzo e nel tian pan): parita\', vince il Dun che porta piu\' data, ' + (vinceP === 8 ? 'Yang Dun (Gen)' : 'Yin Dun (Kun)') : vinceP === 8 ? 'd\'inverno vince Gen' : 'd\'estate vince Kun') + (sgT ? ' (ZF: segue)' : ' (TY: non segue)');
           return { dir: dirT, segue: sgT, motivo: g.motivo, wuBirth: wbT, conferma: wbT ? wbT === dirT : null, giornoOra: g, argomenti: [],
                    palDecide: vinceP, passoDecide: 'paralleli Gen/Kun: stagione', paralleli: true, parTimely: true }; }
       }
@@ -1202,7 +1221,10 @@
         if (sta.indexOf('壬') >= 0 && (xa.star === 'Assistant' || xa.star2 === 'Assistant' || dnA === 'Delusion')) apa = 'Ren con ' + (dnA === 'Delusion' ? 'Delusion' : 'Assistant') + ' (Chen-Chen)';
         else if (W.QMDJ_BIL_AUTOPENA_WU === true && sta.indexOf('辛') >= 0 && (xa.star === 'Hero' || xa.star2 === 'Hero' || dnA === 'View')) apa = 'Xin con ' + (dnA === 'View' ? 'View' : 'Hero') + ' (Wu-Wu)';
         if (apa) metti('autopenalita TY', 'autopenalita\' nel palazzo del TY (' + NOMEP[ty] + '): ' + apa + ' -> il TY e\' indebolito, segue', trend); }
-      if (clashInterno(c, ty)) metti('clash interno TY', 'clash interno nel palazzo del TY (' + NOMEP[ty] + '): il TY e\' indebolito -> segue', trend);
+      // S95 (EURJPY 20/11/2023): se nel palazzo dello ZF c'e' la stessa coppia di steli a specchio (Ren su Bing in Gen, Bing su Ren in Kun) il
+      // clash e' di tutti e due: non indebolisce il TY piu' dello ZF. QMDJ_BIL_CLASH_SPECCHIO=false spegne.
+      var specchioCl = W.QMDJ_BIL_CLASH_SPECCHIO !== false && zf && zf !== ty && disperdeQi(c, zf) >= disperdeQi(c, ty) && disperdeQi(c, ty) > 0;   // Edu 03/12/2026: lo ZF disperde quanto o piu' del TY -> il clash del TY non lo indebolisce piu' dello ZF
+      if (clashInterno(c, ty) && !specchioCl) metti('clash interno TY', 'clash interno nel palazzo del TY (' + NOMEP[ty] + '): il TY e\' indebolito -> segue', trend);
       // Edu 25/11/2026 (carta 15, EURGBP 17/11/2026: ZF in Gen genera il TY in Qian, eppure ha seguito): "Temo che la porta Death
       // non porti benefici". La porta Death nel palazzo del TY -> il TY non trae beneficio, e' indebolito (segue). E' un PESO nella
       // bilancia, non un interruttore. Solo sul TY, come dettato. QMDJ_BIL_DEATH=false la spegne.
@@ -1378,9 +1400,19 @@
     // genera Qian. Quindi il Qi della data va su Qian". Voce "Qi della data": stelo dell'anno (Tai Sui), del mese e del giorno, ognuno nel
     // palazzo dello ZF o in un palazzo che lo genera: tutti e tre -> il Qi della data va sullo ZF, segue. Peso 1. QMDJ_BIL_QIDATA=false spegne.
     // Estensione mia SPENTA (QMDJ_BIL_QIDATA_TY=true): lo stesso sul TY -> non segue.
+    // S95 (Edu 03/12/2026, EURJPY 20/11/2023): "Uno spirito importante che mi sono dimenticato di usare e' il cavallo postale. Si calcola a
+    // partire dal ramo del giorno. In questa carta farebbe la differenza" (giorno Wu -> cavallo in Shen -> Kun, dove sta il TY; 120 contro).
+    // Cavallo postale (Yi Ma): giorno Shen/Zi/Chen -> Yin; Yin/Wu/Xu -> Shen; Si/You/Chou -> Hai; Hai/Mao/Wei -> Si. Voce di bilancia, peso 1:
+    // cavallo nel palazzo del TY -> non segue. QMDJ_BIL_CAVALLO=false spegne. Cavallo nel palazzo dello ZF -> segue (Edu 03/12/2026: "Certo, vale per tutti e due"), ACCESO
+    // (QMDJ_BIL_CAVALLO_ZF=false spegne).
+    if (W.QMDJ_BIL_CAVALLO !== false && zf && ty && zf !== ty && c.giorno) {
+      var YM = { '申':'寅','子':'寅','辰':'寅','寅':'申','午':'申','戌':'申','巳':'亥','酉':'亥','丑':'亥','亥':'巳','卯':'巳','未':'巳' }, PBy = { '寅':8, '申':2, '亥':6, '巳':4 };
+      var rm = YM[c.giorno[1]], qm = PBy[rm], NMR = { '寅':'Yin', '申':'Shen', '亥':'Hai', '巳':'Si' };
+      if (qm === ty) metti('cavallo postale', 'il cavallo postale (' + NMR[rm] + ') sta nel palazzo del TY (' + NOMEP[ty] + ') -> non segue', opp, 1);
+      else if (qm === zf && W.QMDJ_BIL_CAVALLO_ZF !== false) metti('cavallo postale', 'il cavallo postale (' + NMR[rm] + ') sta nel palazzo dello ZF (' + NOMEP[zf] + ') -> segue', trend, 1); }
     if (W.QMDJ_BIL_QIDATA !== false && zf && ty && zf !== ty && c.anno && c.mese && c.giorno) {
       var qd = function (dest) { var n = 0, tt = []; [['Tai Sui', c.anno], ['stelo del mese', c.mese], ['stelo del giorno', c.giorno]].forEach(function (x) {
-        var q = palOf(c, stemOf(x[1])); if (!q) return; if (q === dest) { n++; tt.push(x[0] + ' in ' + NOMEP[dest]); } else if (GEN[PEL[q]] === PEL[dest] && !(W.QMDJ_BIL_QIDATA_RIVALE !== false && q === (dest === zf ? ty : zf))) { n++;   /* S95 (USDJPY 07/08/2024, 198 contro): uno stelo della data seduto nel palazzo del rivale e' Qi del rivale, non va all'altro anche se quel palazzo lo genera */ tt.push(x[0] + ' da ' + NOMEP[q] + ' genera ' + NOMEP[dest]); } }); return { n: n, t: tt.join(', ') }; };
+        var q = palOf(c, stemOf(x[1])); if (!q) return; if (q === dest) { n++; tt.push(x[0] + ' in ' + NOMEP[dest]); } else if (GEN[PEL[q]] === PEL[dest] && PEL[zf] !== PEL[ty] && !(W.QMDJ_BIL_QIDATA_RIVALE !== false && q === (dest === zf ? ty : zf))) { n++;   /* S95 (EURJPY 20/11/2023: ZF e TY paralleli, chi genera l'uno genera anche l'altro: non conta) (USDJPY 07/08/2024, 198 contro): uno stelo della data seduto nel palazzo del rivale e' Qi del rivale, non va all'altro anche se quel palazzo lo genera */ tt.push(x[0] + ' da ' + NOMEP[q] + ' genera ' + NOMEP[dest]); } }); return { n: n, t: tt.join(', ') }; };
       var qZ = qd(zf), qT = qd(ty);
       // S95 (USDJPY 02/07/2026, 143 contro: ZF in Kan, ramo del mese Wu in Li di fronte): se il ramo del mese sta nel palazzo opposto, il mese
       // clasha quel contendente: il Qi della data non va a lui. QMDJ_BIL_QIDATA_CLASHMESE=false spegne.

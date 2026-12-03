@@ -331,7 +331,9 @@
         // "Geng Yin attiva il palazzo Gen assorbendo il qi dal TY su Li che e' gia' molto debole di suo e in piu' ha pure un clash interno".
         // drenaTY: specchio di drenaZF. L'ora attiva un palazzo che il TY genera (non lo ZF), il TY e' untimely nel mese e ha un clash interno:
         // il TY perde energia, segue. QMDJ_ORE_DRENATY=false spegne.
-        if (W.QMDJ_ORE_DRENATY !== false && pty && pty !== pc && untimely(c, pty) && clashInt(c, pty)) {
+        // S95 (EURJPY 20/11/2023, ora Yi Si): con ZF e TY paralleli il palazzo che il TY genera e' generato anche dallo ZF: l'ora toglie energia
+        // a tutti e due, non vota. QMDJ_ORE_DRENATY_PAR=true rimette.
+        if (W.QMDJ_ORE_DRENATY !== false && pty && pty !== pc && (W.QMDJ_ORE_DRENATY_PAR === true || PEL[pty] !== PEL[pc]) && untimely(c, pty) && clashInt(c, pty)) {
           for (var qT = 1; qT <= 9; qT++) { if (qT === 5 || qT === pc || qT === pty || GEN[PEL[pty]] !== PEL[qT]) continue;
             if (attiva(qT, stB, BR[i])) { o.drenaTY = true; o.drenaTYMotivo = stB + BR[i] + ' attiva ' + qT + ', che il TY genera: il TY, debole e con clash interno, perde energia, segue'; } } }
         // Edu 02/12/2026 (USDJPY 28/01/2026, trend SHORT, 96 contro; ZF in Gen controlla il TY in Kan; Bing Shen 15-17 GMT 83 contro): "L'ora Bing
