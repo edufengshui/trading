@@ -19,6 +19,10 @@
   var PEL = { 1: 'acqua', 2: 'terra', 3: 'legno', 4: 'legno', 6: 'metallo', 7: 'metallo', 8: 'terra', 9: 'fuoco' };
   var GEN = { legno: 'fuoco', fuoco: 'terra', terra: 'metallo', metallo: 'acqua', acqua: 'legno' };
   var DOORHOME = { Rest: 1, Birth: 8, Injury: 3, Delusion: 4, View: 9, Death: 2, Shocking: 7, Open: 6 };
+  // S94 (Edu 03/12/2026, NZDUSD 03/12/2026, ora Ji Chou, autoclash in Kun fra lo ZF in Li e il TY in Dui): "l'autoclash di Kun fa da ponte con
+  // il TY ma il problema e' la porta Death che blocca". Un palazzo ponte (o che lo ZF genera) con la porta Death non passa il qi: le ore che lo
+  // attivano (attivaPonteTY, drenaZF, drenaZFgiorno, drenaZFauto) non agiscono. QMDJ_ORE_DEATH_BLOCCA=false spegne.
+  var deathBlocca = function (c, q) { var d = c.palaces[q]; return W.QMDJ_ORE_DEATH_BLOCCA !== false && d && (d.doorName || d.door) === 'Death'; };
   var STARHOME = { Grass: 1, Rice: 2, Aggressor: 3, Assistant: 4, Heart: 6, Pillar: 7, Official: 8, Hero: 9 };
   var YIR = { '戊': '子', '己': '戌', '庚': '申', '辛': '午', '壬': '辰', '癸': '寅' };   // il 六仪 contiene il ramo
   var LIUHE = { '子': '丑', '丑': '子', '寅': '亥', '亥': '寅', '卯': '戌', '戌': '卯', '辰': '酉', '酉': '辰', '巳': '申', '申': '巳', '午': '未', '未': '午' };   // 六合
@@ -255,7 +259,7 @@
         // lo specchio di attivaPonteZF. Ora completa in P (stelo nel cielo di P, ramo ramo di P), con lo ZF che genera P e P che genera il TY.
         // Solo indicazione: non decide niente.
         if (pty && pty !== pc) for (var qQ = 1; qQ <= 9; qQ++) { if (qQ === 5 || qQ === pc || qQ === pty) continue; var dQ = c.palaces[qQ];
-          if ([dQ.tiH, dQ.ti2H].indexOf(stB) >= 0 && PB[qQ].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[qQ] && GEN[PEL[qQ]] === PEL[pty]) {
+          if ([dQ.tiH, dQ.ti2H].indexOf(stB) >= 0 && PB[qQ].indexOf(BR[i]) >= 0 && GEN[PEL[pc]] === PEL[qQ] && GEN[PEL[qQ]] === PEL[pty]) { if (deathBlocca(c, qQ)) { o.deathBlocca = qQ; continue; }
             o.attivaPonteTYlargo = true;
             // Edu 02/12/2026 (USDJPY 21/12/2023, stessa carta di USDCHF 01/10/2026, mese Zi, va con il trend 143 pip): "La carta e' la stessa ma
             // il tempo e' diverso. In quest'ultima l'acqua e' fortissima quindi il TY e' debole. [...] Ji Wei che tecnicamente dovrebbe opporsi a
@@ -319,7 +323,7 @@
         if (pty && pty !== pc) { var ramiP = function (q) { var d = c.palaces[q]; return (PB[q] || '') + (PB[STARHOME[d.star]] || '') + (PB[DOORHOME[d.doorName || d.door]] || ''); };
           var stInP = function (q, st) { var d = c.palaces[q]; return [d.tiH, d.ti2H, d.diH, d.di2H].indexOf(st) >= 0; };
           var attiva = function (q, st, br) { var o2 = OPP[q]; return PB[q].indexOf(br) >= 0 || (stInP(q, st) && ramiP(q).indexOf(br) >= 0) || (o2 && ((stInP(o2, st) && ramiP(q).indexOf(br) >= 0) || (stInP(q, st) && ramiP(o2).indexOf(br) >= 0))); };
-          for (var qO = 1; qO <= 9; qO++) { if (qO === 5 || qO === pc || qO === pty || GEN[PEL[pc]] !== PEL[qO]) continue;
+          for (var qO = 1; qO <= 9; qO++) { if (qO === 5 || qO === pc || qO === pty || GEN[PEL[pc]] !== PEL[qO]) continue; if (deathBlocca(c, qO)) { if (attiva(qO, stB, BR[i])) o.deathBlocca = qO; continue; }
             if (attiva(qO, stB, BR[i])) { o.drenaZF = true; o.drenaZFMotivo = stB + BR[i] + ' attiva ' + qO + ', che lo ZF genera: lo ZF perde energia, non segue';
               var gS = stemVisibile(c.giorno), gB = c.giorno[1], oQ = OPP[qO];
               if ((stInP(qO, gS) && ramiP(qO).indexOf(gB) >= 0) || (oQ && ((stInP(qO, gS) && ramiP(oQ).indexOf(gB) >= 0) || (stInP(oQ, gS) && ramiP(qO).indexOf(gB) >= 0)))) { o.drenaZFgiorno = true; if (PB[qO].indexOf(c.mese[1]) >= 0) o.drenaZFgiornoMese = true; } } } }
@@ -392,7 +396,7 @@
             var pontePrima = L.some(function (q) { return q && q.attivaPonteZF; });
             if (PB[pc].indexOf(BR[i]) >= 0 && (pontePrima || W.QMDJ_ORE_RAFFORZA_LARGA === true)) { o.rafforzaZF = true; o.rafforzaZFMotivo = BR[i] + ' nel palazzo dello ZF, col TY vuoto e penalizzato: lo rafforza, segue'; } } }
         if (pty && pty !== pc) { var rA = function (q) { var d = c.palaces[q]; return (W.QMDJ_ORE_DRENA_LARGO === true ? (PB[q] || '') : '') + (PB[STARHOME[d.star]] || '') + (PB[DOORHOME[d.doorName || d.door]] || ''); };   // come detto da Edu: il ramo della stella o della porta ("You clasha Aggressor"); QMDJ_ORE_DRENA_LARGO=true = anche il ramo del palazzo (Claude, 938 ore neutre)
-          for (var qA = 1; qA <= 9; qA++) { if (qA === 5 || qA === pc || qA === pty || GEN[PEL[pc]] !== PEL[qA]) continue;
+          for (var qA = 1; qA <= 9; qA++) { if (qA === 5 || qA === pc || qA === pty || GEN[PEL[pc]] !== PEL[qA]) continue; if (deathBlocca(c, qA)) continue;
             if ([c.palaces[qA].tiH, c.palaces[qA].ti2H].indexOf(stB) >= 0 && rA(qA).split('').some(function (b) { return clash(b, BR[i]); })) {
               o.drenaZFauto = true; o.drenaZFautoMotivo = stB + BR[i] + ': ' + stB + ' nel cielo di ' + qA + ' e ' + BR[i] + ' clasha un suo ramo, attiva il palazzo che lo ZF genera: non segue'; } } }
         // Edu 02/12/2026 (EURJPY 18/09/2026, Geng Chen 07-09 GMT 102 contro; Geng col Commander in Kun, porta Shocking e stella Pillar, di casa in
