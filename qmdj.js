@@ -1408,8 +1408,32 @@
     if (W.QMDJ_BIL_CAVALLO !== false && zf && ty && zf !== ty && c.giorno) {
       var YM = { '申':'寅','子':'寅','辰':'寅','寅':'申','午':'申','戌':'申','巳':'亥','酉':'亥','丑':'亥','亥':'巳','卯':'巳','未':'巳' }, PBy = { '寅':8, '申':2, '亥':6, '巳':4 };
       var rm = YM[c.giorno[1]], qm = PBy[rm], NMR = { '寅':'Yin', '申':'Shen', '亥':'Hai', '巳':'Si' };
-      if (qm === ty) metti('cavallo postale', 'il cavallo postale (' + NMR[rm] + ') sta nel palazzo del TY (' + NOMEP[ty] + ') -> non segue', opp, 1);
-      else if (qm === zf && W.QMDJ_BIL_CAVALLO_ZF !== false) metti('cavallo postale', 'il cavallo postale (' + NMR[rm] + ') sta nel palazzo dello ZF (' + NOMEP[zf] + ') -> segue', trend, 1); }
+      // Edu 03/12/2026 (USDJPY 18/02/2026, cavallo nello ZF, 169 contro): "un TY vibrante controlla uno ZF untimely. Qui il cavallo postale corre
+      // per perdere ancora di piu'". Il cavallo non e' un voto per il suo palazzo: fa correre quello che sta gia' succedendo fra ZF e TY. Quindi:
+      // si pesano i due piatti nel mese (il palazzo che ospita il ramo del mese e' timely); il cavallo, nello ZF o nel TY, spinge verso chi pesa
+      // di piu'. Solo a parita' di peso (EURJPY 20/11/2023) decide per il palazzo dove sta. QMDJ_BIL_CAVALLO_MODO='voto' rimette la mia prima
+      // traduzione (un voto per il palazzo che lo ospita).
+      if (qm === zf || qm === ty) { var PBc = { '子':1,'丑':8,'寅':8,'卯':3,'辰':4,'巳':4,'午':9,'未':2,'申':2,'酉':7,'戌':6,'亥':6 };
+        var pesoC = function (q) { var t = tempo(PEL[q], BEL[c.mese[1]]); return PBc[c.mese[1]] === q ? Math.max(t, 3) : t; }, wz = pesoC(zf), wt = pesoC(ty);
+        var dove = qm === zf ? 'dello ZF (' + NOMEP[zf] + ')' : 'del TY (' + NOMEP[ty] + ')', segC, perche;
+        if (W.QMDJ_BIL_CAVALLO_MODO === 'voto' || wz === wt) { segC = qm === zf; perche = W.QMDJ_BIL_CAVALLO_MODO === 'voto' ? '' : ', ZF e TY pesano uguale: decide il cavallo'; }
+        else { segC = wz > wt; perche = segC ? ', lo ZF pesa piu\' del TY nel mese: il cavallo corre con lo ZF' : ', il TY pesa piu\' dello ZF nel mese: il cavallo corre con il TY'; }
+        metti('cavallo postale', 'il cavallo postale (' + NMR[rm] + ') sta nel palazzo ' + dove + perche + (segC ? ' -> segue' : ' -> non segue'), segC ? trend : opp, 1); }
+      // S95 (USDJPY 30/07/2026, 371 contro; cavallo Yin in Gen, ZF Kun, TY Qian). Edu 03/12/2026: "il cavallo postale puo' influenzare anche se
+      // non coincide col palazzo del ZF o TY"; "Giusta interpretazione, ma ricordati che e' vero che il cavallo postale clasha il ZF ma anche
+      // genera il TY". Cavallo in un terzo palazzo: di fronte allo ZF (lo clasha) o in un palazzo che genera il TY -> non segue; di fronte al
+      // TY o in un palazzo che genera lo ZF -> segue (Edu sul cavallo: "vale per tutti e due"). Se le due cose si contraddicono, tace.
+      // Lettura mia su USDJPY 30/10/2025 (stessi palazzi, 133 con): li' Gen e' vuoto coi vuoti dell'ora -> il cavallo vuoto non corre, tace.
+      // QMDJ_BIL_CAVALLO_TERZO=false spegne; QMDJ_BIL_CAVALLO_VUOTO=false toglie la condizione del vuoto.
+      else if (W.QMDJ_BIL_CAVALLO_TERZO !== false && qm) { var OPc = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 }, vuotoC = false;
+        if (W.QMDJ_BIL_CAVALLO_VUOTO !== false) { try { vuotoC = vuoto(c, qm, vuotiDi(c.giorno)) || vuoto(c, qm, vuotiDi(c.pilastro)); } catch (e) { vuotoC = false; } }
+        var contro = [], pro = [];
+        if (OPc[qm] === zf) contro.push('clasha lo ZF'); if (GEN[PEL[qm]] === PEL[ty]) contro.push('genera il TY');
+        // Lettura mia su USDJPY 02/07/2026 (143 contro: cavallo in Gen di fronte al TY Kun, ma Gen controlla lo ZF Kan): anche il controllo conta.
+        if (W.QMDJ_BIL_CAVALLO_CTL !== false) { if (CTL[PEL[qm]] === PEL[zf]) contro.push('controlla lo ZF'); if (CTL[PEL[qm]] === PEL[ty]) pro.push('controlla il TY'); }
+        if (OPc[qm] === ty) pro.push('clasha il TY'); if (GEN[PEL[qm]] === PEL[zf]) pro.push('genera lo ZF');
+        if (!vuotoC && contro.length && !pro.length) metti('cavallo postale', 'il cavallo postale (' + NMR[rm] + ') da ' + NOMEP[qm] + ' ' + contro.join(' e ') + ' -> non segue', opp, 1);
+        else if (!vuotoC && pro.length && !contro.length) metti('cavallo postale', 'il cavallo postale (' + NMR[rm] + ') da ' + NOMEP[qm] + ' ' + pro.join(' e ') + ' -> segue', trend, 1); } }
     if (W.QMDJ_BIL_QIDATA !== false && zf && ty && zf !== ty && c.anno && c.mese && c.giorno) {
       var qd = function (dest) { var n = 0, tt = []; [['Tai Sui', c.anno], ['stelo del mese', c.mese], ['stelo del giorno', c.giorno]].forEach(function (x) {
         var q = palOf(c, stemOf(x[1])); if (!q) return; if (q === dest) { n++; tt.push(x[0] + ' in ' + NOMEP[dest]); } else if (GEN[PEL[q]] === PEL[dest] && PEL[zf] !== PEL[ty] && !(W.QMDJ_BIL_QIDATA_RIVALE !== false && q === (dest === zf ? ty : zf))) { n++;   /* S95 (EURJPY 20/11/2023: ZF e TY paralleli, chi genera l'uno genera anche l'altro: non conta) (USDJPY 07/08/2024, 198 contro): uno stelo della data seduto nel palazzo del rivale e' Qi del rivale, non va all'altro anche se quel palazzo lo genera */ tt.push(x[0] + ' da ' + NOMEP[q] + ' genera ' + NOMEP[dest]); } }); return { n: n, t: tt.join(', ') }; };
