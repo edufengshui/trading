@@ -1357,6 +1357,12 @@
     if (W.QMDJ_BIL_SEME !== false && c.tipo === 'oraria') { var QOs = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
       var OQs = null; try { OQs = QOs && QOs.ore ? QOs.ore(c, null) : null; } catch (e) { OQs = null; }
       var oS = OQs ? OQs['子丑寅卯辰巳午未申酉戌亥'.indexOf(c.pilastro[1])] : null;
+      // ZF e TY nello stesso palazzo (es. USDJPY 30/01/2026, fu yin, seme Geng Shen compatto in Kun, 161 contro): il seme compatto li' sta con
+      // tutti e due e non dice chi vince: la voce tace. QMDJ_BIL_SEME_STESSO=true la fa parlare lo stesso.
+      var zfS = null, tyS = null, HOMES = { 1:'Grass', 2:'Rice', 3:'Aggressor', 4:'Assistant', 6:'Heart', 7:'Pillar', 8:'Official', 9:'Hero' };
+      for (var zS = 1; zS <= 9; zS++) if (zS !== 5 && c.palaces[zS].zhiFu) zfS = zS;
+      if (zfS) for (zS = 1; zS <= 9; zS++) if (zS !== 5 && c.palaces[zS].star === HOMES[zfS]) tyS = zS;
+      if (zfS && zfS === tyS && W.QMDJ_BIL_SEME_STESSO !== true) oS = null;
       if (oS) { var vS = 0, nS = [], fyS = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c);
         var BASE_S = { completoZF: [1, 'compatta nello ZF'], completoTY: [-1, 'compatta nel TY'], autoZF: [-1, 'autoclash dello ZF'], autoTY: [1, 'autoclash del TY'], drenaZF: [-1, 'attiva il palazzo che lo ZF genera'] };
         var semeV = W.QMDJ_BIL_SEME_SOLO || 'base', visS = {}, FS = semeV === 'base' ? [{ completoZF: BASE_S.completoZF, completoTY: BASE_S.completoTY, autoZF: BASE_S.autoZF, autoTY: BASE_S.autoTY }] : semeV === 'ruoli' ? [BASE_S] : [BASE_S, FOR_ORE];   // default 'base' (compatta/autoclash di ZF e TY, le parole di Edu); 'ruoli' anche il drenaggio, 'tutte' anche le forme delle ore (prove mie). Sei anni sopra 10 pip, pip prima del 2024 · dal 2024: spenta 9.304 · 3.791; base 7.641 · 4.865; ruoli 6.597 · 4.824; tutte 6.831 · 4.784
