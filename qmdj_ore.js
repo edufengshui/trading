@@ -155,6 +155,14 @@
         if (pty !== pc || !o.autoTY) { if (inPal(pc) && clP(pc)) { o.autoZF = true; o.autoZFlato = 'stelo'; }
           else if (PB[pc].indexOf(BR[i]) >= 0 && OPP[pc] && inPal(OPP[pc])) { o.autoZF = true; o.autoZFlato = 'ramo'; } }
         if (pty && pty !== pc && inPal(pty) && PB[pty].indexOf(BR[i]) >= 0) { o.completoTY = true; o.completoTYgenera = GEN[PEL[pty]] === PEL[pc]; }
+        // S98 (Edu 04/12/2026, AUDUSD 13/12/2022, ora Gui Wei compatta nel TY in Kun, 108 pip con il trend al dato USA): "ZF controlla TY eppoi Gui
+        // Wei fa autoclash da Gen perche' in Gen c'e' Wu che combina con Gui e Wei che sta all'opposto. Questo con il cavallo postale contro il TY
+        // ... ci dice che il movimento e' contro il TY". autoTYcomb: nel palazzo di fronte al TY c'e' lo stelo che si combina (五合) con lo stelo
+        // dell'ora e il ramo dell'ora e' un ramo del palazzo del TY: autoclash contro il TY, segue. QMDJ_ORE_AUTOTYCOMB=false spegne.
+        if (W.QMDJ_ORE_AUTOTYCOMB !== false && pty && pty !== pc && OPP[pty] && PB[pty].indexOf(BR[i]) >= 0) {
+          var COMBo = { '甲':'己','己':'甲','乙':'庚','庚':'乙','丙':'辛','辛':'丙','丁':'壬','壬':'丁','戊':'癸','癸':'戊' }[stB], dQo = c.palaces[OPP[pty]];
+          if (COMBo && [dQo.tiH, dQo.ti2H, dQo.diH, dQo.di2H].indexOf(COMBo) >= 0) { o.autoTYcomb = true;
+            o.autoTYcombMotivo = stB + BR[i] + ': ' + COMBo + ' (si combina con ' + stB + ') nel palazzo di fronte al TY, ' + BR[i] + ' nel palazzo del TY: autoclash contro il TY, segue'; } }
         // S96 (Edu 03/12/2026, EURJPY 12/02/2025, seme Ji Chou: Ji nel cielo di Kan, Chou portato dalla porta Birth in Kan): "il seme compatto su
         // Kan che clasha ZF". Compatta nel TY anche col ramo portato dalla stella o dalla porta del palazzo del TY.
         if (pty && pty !== pc && inPal(pty) && !o.completoTY) { var dTp = c.palaces[pty];

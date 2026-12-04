@@ -1091,7 +1091,7 @@
     for (k = 1; k <= 9; k++) if (k !== 5) { var d = c.palaces[k]; if (SH[d.star] === OPx[k]) st++; if (DH[d.doorName || d.door] === OPx[k]) dr++; }
     return st >= 7 && dr >= 7; }
   // S92 (02/12/2026): le forme delle ore della carta, col loro verso (1 segue, -1 non segue), usate dalla bilancia e da oreCarta.
-  var FOR_ORE = { attivaPonteZF: [1, 'ponte TY -> ZF'], portaCombinaZFctl: [1, 'ramo portato nello ZF con stelo che si combina col Commander'], attivaCmdTYvuoto: [1, 'Commander compatto, TY vuoto'], attivaCmdTYdebole: [1, 'Commander compatto, TY debole'], sollecitaZF: [1, 'ZF timely sollecitato'],
+  var FOR_ORE = { attivaPonteZF: [1, 'ponte TY -> ZF'], autoTYcomb: [1, 'autoclash contro il TY con lo stelo combinato di fronte'], portaCombinaZFctl: [1, 'ramo portato nello ZF con stelo che si combina col Commander'], attivaCmdTYvuoto: [1, 'Commander compatto, TY vuoto'], attivaCmdTYdebole: [1, 'Commander compatto, TY debole'], sollecitaZF: [1, 'ZF timely sollecitato'],
         richiamaCmd: [1, 'stelo passivo richiama'], stimolaZF: [1, 'ZF stimolato da fronte'], colpiscePonteTY: [1, 'ponte View colpito'], autoTYgenera: [1, 'autoclash del TY che genera lo ZF'],
         drenaZFdata: [-1, 'ora nel palazzo della data che drena lo ZF'], eliminaCmd: [-1, 'Commander eliminato'], clashaZFView: [-1, 'ora compatta con View clasha lo ZF'], oraNelTY: [-1, 'ora che vive nel palazzo del TY'], colpisceZFoppostoCtl: [-1, 'ramo portato di fronte allo ZF con stelo che si combina col Commander'], cmdLegatoAttivaTY: [-1, 'Commander legato, TY attivato'], attivaCmdGeneraTY: [-1, 'Commander attivo genera il TY'], attivaPonteTY: [-1, 'ponte ZF -> TY'],
         generaIntero: [-1, 'ora che genera chi e\' intero'], rafforzaZF: [1, 'ZF rafforzato col TY vuoto e penalizzato'], attaccaZF: [-1, 'ora di fronte nutrita dal TY attacca lo ZF'], bloccaZF: [-1, 'ZF bloccato da combinazione'], drenaZFauto: [-1, 'autoclash nel palazzo che lo ZF genera'], drenaZFgiornoMese: [-1, 'palazzo del mese che drena lo ZF'], portatoZF: [-1, 'ZF cede al TY'], riempieZFvuotoVota: [1, 'ora del Commander fa uscire lo ZF dal vuoto'], drenaTY: [1, 'ora che attiva il palazzo che il TY debole genera'] };
@@ -1107,7 +1107,9 @@
   // S94 (Edu 03/12/2026, "Si"): drenaZFauto (autoclash nel palazzo che lo ZF genera, traduzione mia di EURJPY 09/12/2025) e' neutra sui sei
   // anni e il 03/12/2026 ha dato 6 ingressi su 10, contro Lio su EURJPY e contro il qimen su NZDUSD: fuori dagli ingressi delle ore finche'
   // una carta non la restringe. In bilancia resta com'era. QMDJ_ORE_INGRESSO_DRENAAUTO=true la rimette negli ingressi.
-  var FUORI_INGRESSO = { drenaZFauto: 1 };
+  // S98 (04/12/2026): autoTYcomb (Edu, AUDUSD 13/12/2022) in bilancia SI' (sei anni: prima 2024 -113 pip, dopo +1.155), negli ingressi delle ore
+  // NO per ora: all'ora del dato USA giusta 60% (20 ore sopra 20 pip, +219), su tutte le ore 43% (127 ore, -438). QMDJ_ORE_INGRESSO_AUTOTYCOMB=true la rimette.
+  var FUORI_INGRESSO = { drenaZFauto: 1, autoTYcomb: 1 };
   function oreCarta(c, trend) {
     if (!c || c.tipo !== 'oraria' || (trend !== 'LONG' && trend !== 'SHORT')) return [];
     var QOr = W.XKDGQimenOre || (typeof require !== 'undefined' ? (function () { try { return require('./qmdj_ore.js'); } catch (e) { return null; } })() : null);
@@ -1115,7 +1117,7 @@
     var opp = trend === 'LONG' ? 'SHORT' : 'LONG', fyTot = W.QMDJ_BIL_ORE_FANYIN !== false && fanYinTotale(c), out = [];
     for (var h = 1; h <= 9; h++) { var o = OQ[h]; if (!o || (o.bloccataStagione && W.QMDJ_BIL_ORE_BLOCCO === true)) continue;
       var v = 0, nomi = [];
-      for (var fk in FOR_ORE) if (o[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(FUORI_INGRESSO[fk] && W.QMDJ_ORE_INGRESSO_DRENAAUTO !== true) && !(FOR_ORE[fk][0] < 0 && o.tyVuotoPena && TYVINCE_ORE[fk]) && !(FOR_ORE[fk][0] > 0 && o.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(FOR_ORE[fk][0] > 0 && fyTot)) { v += FOR_ORE[fk][0]; nomi.push(FOR_ORE[fk][1]); }
+      for (var fk in FOR_ORE) if (o[fk] && !(LARGHE_ORE[fk] && W.QMDJ_ORE_LARGHE !== true) && !(FUORI_INGRESSO[fk] && !(fk === 'drenaZFauto' && W.QMDJ_ORE_INGRESSO_DRENAAUTO === true) && !(fk === 'autoTYcomb' && W.QMDJ_ORE_INGRESSO_AUTOTYCOMB === true)) && !(FOR_ORE[fk][0] < 0 && o.tyVuotoPena && TYVINCE_ORE[fk]) && !(FOR_ORE[fk][0] > 0 && o.zfVuotoGiorno && fk !== 'riempieZFvuotoVota' && fk !== 'drenaTY' && W.QMDJ_BIL_ORE_ZFVUOTO !== false) && !(FOR_ORE[fk][0] > 0 && fyTot)) { v += FOR_ORE[fk][0]; nomi.push(FOR_ORE[fk][1]); }
       if (v) out.push({ ora_gmt: 2 * h - 1, pilastro: o.pilastro, dir: v > 0 ? trend : opp, segue: v > 0, forme: nomi }); }
     return out; }
 
