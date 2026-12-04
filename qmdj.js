@@ -1568,6 +1568,24 @@
         // attivano (attivaNemicoZF di qmdj_ore.js): tre attivazioni, lo ZF non vince -> non segue. QMDJ_BIL_NEMICO3=false la spegne.
         if (W.QMDJ_BIL_NEMICO3 !== false) { var nN = 0, oreN = []; for (var hN = 1; hN <= 9; hN++) if (OQ[hN] && OQ[hN].attivaNemicoZF) { nN++; oreN.push(OQ[hN].pilastro); }
           if (nN >= 2) metti('palazzo nemico attivato tre volte', 'il palazzo che controlla lo ZF ospita il giorno ed e\' attivato dalle ore ' + oreN.join(', ') + ' -> non segue', opp, 1); }
+        // S98 (Edu 04/12/2026, EURUSD 04/12/2026, ZF in Kun untimely nel mese Hai, salita contro il trend all'ora Ding Wei 13-15 GMT): "Ding Wei
+        // e' un autoclash piuttosto forte considerato che Ding sta in Gen e Wei in Kun". L'autoclash dello ZF nelle ore della carta (01-19 GMT,
+        // fuori l'ora del seme che ha la sua voce) vota con la stessa regola dell'ora del seme: eccita il piatto piu' pesante nel mese (ZF contro
+        // TY, il palazzo del ramo del mese pesa almeno timely), deprime il piu' leggero; pari: ZF timely eccitato, untimely depresso.
+        // Misura sei anni sopra 10 pip (bilancia, prima 2024 · dopo): spenta +4.231 · +4.692; accesa nella forma letta da Edu (stelo nel palazzo
+        // di fronte, ramo dello ZF) +3.045 · +3.859; con tutti i lati +1.920 · +3.453. Estendere la lettura di una carta a tutte le ore e' mio:
+        // SPENTA finche' le carte dove sbaglia non danno la condizione mancante. QMDJ_BIL_ORE_AUTOZF=true accende; QMDJ_BIL_ORE_AUTOZF_LATO
+        // (default 'ramo'; 'ramo,stelo,portato' tutti) sceglie la forma.
+        if (W.QMDJ_BIL_ORE_AUTOZF === true) { var zA = null, tA = null, HA = { 1:'Grass', 2:'Rice', 3:'Aggressor', 4:'Assistant', 6:'Heart', 7:'Pillar', 8:'Official', 9:'Hero' }, qA2;
+          for (qA2 = 1; qA2 <= 9; qA2++) if (qA2 !== 5 && c.palaces[qA2].zhiFu) zA = qA2;
+          if (zA) for (qA2 = 1; qA2 <= 9; qA2++) if (qA2 !== 5 && c.palaces[qA2].star === HA[zA]) tA = qA2;
+          var oreA = []; for (var hA = 1; hA <= 9; hA++) { var oA = OQ[hA]; if (oA && oA.autoZF && oA.pilastro !== c.pilastro && (W.QMDJ_BIL_ORE_AUTOZF_LATO || 'ramo').indexOf(oA.autoZFlato) >= 0) oreA.push(oA.pilastro); }
+          if (zA && oreA.length) { var PBa = { '子':1,'丑':8,'寅':8,'卯':3,'辰':4,'巳':4,'午':9,'未':2,'申':2,'酉':7,'戌':6,'亥':6 };
+            var pesoA = function (q) { var t = tempo(PEL[q], BEL[c.mese[1]]); return PBa[c.mese[1]] === q ? Math.max(t, 3) : t; };
+            var pzA = pesoA(zA), ptA = tA && tA !== zA ? pesoA(tA) : null, sgA, ttA;
+            if (ptA !== null && pzA !== ptA) { sgA = pzA > ptA; ttA = sgA ? 'lo ZF pesa piu\' del TY nel mese: lo eccita' : 'il TY pesa piu\' dello ZF nel mese: lo deprime'; }
+            else { sgA = pzA >= 3; ttA = sgA ? 'ZF timely: lo eccita' : 'ZF untimely: lo deprime'; }
+            metti('autoclash dello ZF nelle ore', 'autoclash dello ZF nelle ore ' + oreA.join(', ') + ': ' + ttA + (sgA ? ' -> segue' : ' -> non segue'), sgA ? trend : opp, W.QMDJ_BIL_ORE_AUTOZF_PESO || 1); } }
         if (vO) metti('ore della carta', 'ore della carta: ' + nomi.join(', ') + ' -> ' + (vO > 0 ? 'segue' : 'non segue'), vO > 0 ? trend : opp, W.QMDJ_BIL_ORE_PESO === undefined ? 1 : W.QMDJ_BIL_ORE_PESO);
         else if (nomi.length) voci.push({ k: 'ore della carta', t: 'ore della carta: ' + nomi.join(', ') + ' -> si annullano', dir: null, peso: 0 }); } }
     var L = 0, S = 0; for (k = 0; k < voci.length; k++) { if (voci[k].dir === 'LONG') L += voci[k].peso; else if (voci[k].dir === 'SHORT') S += voci[k].peso; }
