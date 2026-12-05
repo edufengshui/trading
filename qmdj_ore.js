@@ -192,13 +192,21 @@
           // Il ramo dell'ora portato da una stella (o da una porta) NON agisce se nello stesso palazzo la porta (o la stella) contiene il
           // ramo che si combina con lui (六合): resta legato. QMDJ_ORE_COMBINA=false spegne.
           var lega = W.QMDJ_ORE_COMBINA !== false;
+          // S99 (Edu 05/12/2026, USDJPY 04/12/2026, ora Ding Wei, 45 pip contro il trend al dato USA: "Ding su Kan e Wei dentro Rice su Li fanno
+          // autoclash e lo ZF viene spazzato via perche' molto untimely"; alla mia obiezione che Wei si combina con Wu di View: "Quando c'e' una
+          // combinazione e un clash allo stesso momento l'effetto e' peggiore soprattutto in un palazzo untimely che non ha la forza di 'tenersi
+          // stretto' alla combinazione per resistere al Clash"). In un palazzo untimely la combinazione NON lega il ramo portato: l'autoclash
+          // agisce, e peggio (rotto = true). QMDJ_ORE_COMBINA_UNTIMELY=false rimette la regola del 01/12 dappertutto.
+          var rotto = false; if (lega && W.QMDJ_ORE_COMBINA_UNTIMELY !== false && untimely(c, q) && ((rPo.indexOf(BR[i]) >= 0 && rSt.indexOf(socio) >= 0) || (rSt.indexOf(BR[i]) >= 0 && rPo.indexOf(socio) >= 0))) { lega = false; rotto = true; }
+          portato.rotto = rotto;
           if (rPo.indexOf(BR[i]) >= 0 && !(lega && rSt.indexOf(socio) >= 0)) v.push('porta ' + (d.doorName || d.door));
           if (rSt.indexOf(BR[i]) >= 0 && !(lega && rPo.indexOf(socio) >= 0)) v.push('stella ' + d.star);
           return v.length ? v.join(' e ') : null; };
         if (pty && pty !== pc && !o.autoTY && OPP[pty]) { var vT = inPal(pty) ? portato(OPP[pty]) : (inPal(OPP[pty]) ? portato(pty) : null);
           if (vT) { o.autoTY = true; o.autoTYlato = 'portato'; o.autoTYvia = vT; o.autoTYgenera = GEN[PEL[pty]] === PEL[pc]; } }
         if (!o.autoZF && OPP[pc]) { var vZ = inPal(pc) ? portato(OPP[pc]) : (inPal(OPP[pc]) ? portato(pc) : null);
-          if (vZ) { o.autoZF = true; o.autoZFlato = 'portato'; o.autoZFvia = vZ; } }
+          if (vZ) { o.autoZF = true; o.autoZFlato = 'portato'; o.autoZFvia = vZ;
+            if (inPal(OPP[pc]) && portato.rotto) { o.autoZFspazza = true; o.autoZFspazzaMotivo = stB + BR[i] + ': ' + stB + ' di fronte allo ZF, ' + BR[i] + ' portato da ' + vZ + ' nello ZF untimely, combinazione e clash insieme: lo ZF viene spazzato via, non segue'; } } }
         // Edu 30/11/2026 (USDJPY 30/07/2026, Xin Wei, 362 pip contro il trend; la carta diceva gia' non segue): "nell'ora Xin Wei, Xin
         // trasportato dal ramo Wei su Kun clasha Wu e l'intero palazzo 'cede' ancor di piu' a favore del TY". Lo stelo dell'ora e' TRASPORTATO
         // dal ramo dell'ora nel palazzo di quel ramo e li' agisce sugli steli del palazzo. Il clash fra steli e' quello dei Sei Emblemi
