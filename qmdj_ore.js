@@ -154,6 +154,16 @@
         var clP = function (q) { return PB[q].split('').some(function (b) { return clash(b, BR[i]); }); };
         if (pty !== pc || !o.autoTY) { if (inPal(pc) && clP(pc)) { o.autoZF = true; o.autoZFlato = 'stelo'; }
           else if (PB[pc].indexOf(BR[i]) >= 0 && OPP[pc] && inPal(OPP[pc])) { o.autoZF = true; o.autoZFlato = 'ramo'; } }
+        // S99 (Edu 04/12/2026, EURUSD 04/12/2026, ora Ding Wei al dato USA, il cross gira contro il trend e non torna): "Ding Wei e' un
+        // autoclash piuttosto forte considerato che Ding sta in Gen e Wei in Kun"; "l'ora Ding Wei crea problemi allo ZF con Ding che sopra
+        // combina/blocca Ren mentre sotto clasha Gui". autoZFblocca: autoclash sullo ZF forma 'ramo' (ramo dell'ora nel palazzo dello ZF, stelo
+        // dell'ora nel palazzo di fronte) E lo stelo dell'ora si combina (五合) con lo stelo dello ZF nel cielo del suo palazzo E nel palazzo di
+        // fronte lo stelo dell'ora sta nella terra e clasha lo stelo che ha sopra. Non segue. QMDJ_ORE_AUTOZFBLOCCA=false spegne.
+        if (W.QMDJ_ORE_AUTOZFBLOCCA !== false && o.autoZF && o.autoZFlato === 'ramo') {
+          var CMB5 = { '甲':'己','己':'甲','乙':'庚','庚':'乙','丙':'辛','辛':'丙','丁':'壬','壬':'丁','戊':'癸','癸':'戊' }, CLS = { '甲':'庚','庚':'甲','乙':'辛','辛':'乙','丙':'壬','壬':'丙','丁':'癸','癸':'丁' };
+          var dZ = c.palaces[pc], dF = c.palaces[OPP[pc]], sopraZ = [dZ.tiH, dZ.ti2H].indexOf(CMB5[stB]) >= 0, sottoF = [dF.diH, dF.di2H].indexOf(stB) >= 0 && [dF.tiH, dF.ti2H].indexOf(CLS[stB]) >= 0;
+          if (sopraZ && sottoF) { o.autoZFblocca = true;
+            o.autoZFbloccaMotivo = stB + BR[i] + ': autoclash sullo ZF, ' + stB + ' si combina con ' + CMB5[stB] + ' nel cielo dello ZF (lo blocca) e nella terra di fronte clasha ' + CLS[stB] + ' che ha sopra: non segue'; } }
         if (pty && pty !== pc && inPal(pty) && PB[pty].indexOf(BR[i]) >= 0) { o.completoTY = true; o.completoTYgenera = GEN[PEL[pty]] === PEL[pc]; }
         // S98 (Edu 04/12/2026, AUDUSD 13/12/2022, ora Gui Wei compatta nel TY in Kun, 108 pip con il trend al dato USA): "ZF controlla TY eppoi Gui
         // Wei fa autoclash da Gen perche' in Gen c'e' Wu che combina con Gui e Wei che sta all'opposto. Questo con il cavallo postale contro il TY
