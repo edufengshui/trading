@@ -164,6 +164,13 @@
           var dZ = c.palaces[pc], dF = c.palaces[OPP[pc]], sopraZ = [dZ.tiH, dZ.ti2H].indexOf(CMB5[stB]) >= 0, sottoF = [dF.diH, dF.di2H].indexOf(stB) >= 0 && [dF.tiH, dF.ti2H].indexOf(CLS[stB]) >= 0;
           if (sopraZ && sottoF) { o.autoZFblocca = true;
             o.autoZFbloccaMotivo = stB + BR[i] + ': autoclash sullo ZF, ' + stB + ' si combina con ' + CMB5[stB] + ' nel cielo dello ZF (lo blocca) e nella terra di fronte clasha ' + CLS[stB] + ' che ha sopra: non segue'; } }
+        // S99 (Edu 05/12/2026, GBPUSD 01/08/2025, ora Jia Wu al dato USA, 116 pip contro il trend; ZF in Li con Xin nel cielo): "Nell'ora Jia Wu
+        // Xin scatta l'autopenalita' che colpisce il commander". autopenaZF: lo stelo dello ZF nel cielo del suo palazzo e' Xin (Jia Wu) e il
+        // palazzo e' Li (Wu): Wu-Wu, autopenalita'; scatta nell'ora Jia Wu. Non segue. QMDJ_ORE_AUTOPENA=false spegne.
+        // MIA, SPENTA (per simmetria, nessuna carta): Ren (Jia Chen) in Xun, Chen-Chen, nell'ora Jia Chen. QMDJ_ORE_AUTOPENA_REN=true l'accende.
+        if (W.QMDJ_ORE_AUTOPENA !== false) { var dP = c.palaces[pc], hP = gz[0] + gz[1];
+          if ((pc === 9 && hP === '甲午' && [dP.tiH, dP.ti2H].indexOf('辛') >= 0) || (W.QMDJ_ORE_AUTOPENA_REN === true && pc === 4 && hP === '甲辰' && [dP.tiH, dP.ti2H].indexOf('壬') >= 0)) {
+            o.autopenaZF = true; o.autopenaZFMotivo = hP + ': lo stelo dello ZF nel suo palazzo e\' in autopenalita\' e la sua ora la fa scattare: colpisce il Commander, non segue'; } }
         if (pty && pty !== pc && inPal(pty) && PB[pty].indexOf(BR[i]) >= 0) { o.completoTY = true; o.completoTYgenera = GEN[PEL[pty]] === PEL[pc]; }
         // S98 (Edu 04/12/2026, AUDUSD 13/12/2022, ora Gui Wei compatta nel TY in Kun, 108 pip con il trend al dato USA): "ZF controlla TY eppoi Gui
         // Wei fa autoclash da Gen perche' in Gen c'e' Wu che combina con Gui e Wei che sta all'opposto. Questo con il cavallo postale contro il TY
