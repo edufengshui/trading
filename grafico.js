@@ -8,9 +8,9 @@
   var URL_G = 'https://raw.githubusercontent.com/edufengshui/storico-trading/main/grafici.json', DATI = null, APERTO = null;
   var EN = false; try { EN = localStorage.getItem('LANG') === 'en'; } catch (e) {}
   var T = EN ? { titolo: 'Charts', sotto: 'Tap a cross: daily candles, trend EMA, channel lines and today\'s notes.', carica: 'Loading…', manca: 'No chart data yet (written by the nightly run).',
-      del: 'data of', linea: { LONG: 'trend support', SHORT: 'trend resistance' }, bordo: { LONG: 'channel top', SHORT: 'channel bottom' }, ema: 'EMA', oggi: 'today', chiudi: 'Close' }
+      del: 'data of', linea: { LONG: 'trend support', SHORT: 'trend resistance' }, bordo: { LONG: 'channel top', SHORT: 'channel bottom' }, ema: 'EMA', oggi: 'today', chiudi: 'Close', tocco: { LONG: 'trend support being touched', SHORT: 'trend resistance being touched' } }
     : { titolo: 'Grafici', sotto: 'Tocca un cross: candele giornaliere, EMA del trend, linee del canale e commenti del giorno.', carica: 'Carico…', manca: 'I dati dei grafici non ci sono ancora (li scrive la raccolta notturna).',
-      del: 'dati del', linea: { LONG: 'supporto del trend', SHORT: 'resistenza del trend' }, bordo: { LONG: 'tetto del canale', SHORT: 'fondo del canale' }, ema: 'EMA', oggi: 'oggi', chiudi: 'Chiudi' };
+      del: 'dati del', linea: { LONG: 'supporto del trend', SHORT: 'resistenza del trend' }, bordo: { LONG: 'tetto del canale', SHORT: 'fondo del canale' }, ema: 'EMA', oggi: 'oggi', chiudi: 'Chiudi', tocco: { LONG: 'supporto del trend, il prezzo lo sta toccando', SHORT: 'resistenza del trend, il prezzo la sta toccando' } };
   var CROSS = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD', 'EURJPY', 'EURGBP'];
   // inglese dei commenti nuovi (trend, canale, Lio, EA); il resto lo traduce i18n.js come nel report
   var DIZ = [[/^Trend EMA$/, 'EMA trend'], [/^Pip macinati$/, 'Pips ground out'], [/^Canale$/, 'Channel'], [/^Ore segnate$/, 'Marked hours'], [/^Dato del giorno$/, 'Data release today'],
@@ -50,6 +50,8 @@
     var can = g.canale, m = can && can.giorni ? (can.linea - can.linea0) / can.giorni : 0, mb = can && can.giorni ? (can.bordo - can.bordo0) / can.giorni : 0;
     var i0 = can ? Math.max(0, N - can.giorni) : 0, lin = function (i) { return can.linea - m * (N - i); }, bor = function (i) { return can.bordo - mb * (N - i); };
     var lo = 1e9, hi = -1e9, i; for (i = 0; i < N; i++) { lo = Math.min(lo, K[i][3]); hi = Math.max(hi, K[i][2]); }
+    var toc = !can && g.tocco && g.tocco.giorni ? g.tocco : null, mt = toc ? (toc.linea - toc.linea0) / toc.giorni : 0, it0 = toc ? Math.max(0, N - toc.giorni) : 0, lt = function (i) { return toc.linea - mt * (N - i); };
+    if (toc) { [lt(it0), lt(N + FUT - 1)].forEach(function (v) { var cl = Math.max(lo - (hi - lo) * 0.25, Math.min(hi + (hi - lo) * 0.25, v)); lo = Math.min(lo, cl); hi = Math.max(hi, cl); }); }
     if (can) { [lin(i0), lin(N + FUT - 1), bor(i0), bor(N + FUT - 1)].forEach(function (v) { var cl = Math.max(lo - (hi - lo) * 0.25, Math.min(hi + (hi - lo) * 0.25, v)); lo = Math.min(lo, cl); hi = Math.max(hi, cl); }); }
     var pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
     var X = function (i) { return L + (i + 0.5) * dx; }, Y = function (v) { return TOP + (hi - v) / (hi - lo) * ph; }, s = '';
@@ -65,7 +67,8 @@
     if (pe) s += '<path d="' + pe + '" fill="none" stroke="#d9b15e" stroke-width="1.6"/>';
     if (can) { var seg = function (f, tratt) { return '<line x1="' + X(i0).toFixed(1) + '" y1="' + Y(f(i0)).toFixed(1) + '" x2="' + X(N + FUT - 1).toFixed(1) + '" y2="' + Y(f(N + FUT - 1)).toFixed(1) + '" stroke="#7fa6e8" stroke-width="1.8"' + (tratt ? ' stroke-dasharray="6 4"' : '') + '/>'; };
       s = '<clipPath id="gclip"><rect x="' + L + '" y="' + TOP + '" width="' + pw + '" height="' + ph + '"/></clipPath>' + s + '<g clip-path="url(#gclip)">' + seg(lin, false) + seg(bor, true) + '</g>'; }
-    var leg = '<span style="color:#d9b15e">▬ ' + T.ema + ' ' + (DATI.ema || 12) + '</span>' + (can ? ' &nbsp; <span style="color:#7fa6e8">▬ ' + T.linea[can.verso] + ' ' + String(can.linea) + '</span> &nbsp; <span style="color:#7fa6e8">┅ ' + T.bordo[can.verso] + ' ' + String(can.bordo) + '</span>' : '');
+    if (toc) s = '<clipPath id="gclip"><rect x="' + L + '" y="' + TOP + '" width="' + pw + '" height="' + ph + '"/></clipPath>' + s + '<g clip-path="url(#gclip)"><line x1="' + X(it0).toFixed(1) + '" y1="' + Y(lt(it0)).toFixed(1) + '" x2="' + X(N + FUT - 1).toFixed(1) + '" y2="' + Y(lt(N + FUT - 1)).toFixed(1) + '" stroke="#7fa6e8" stroke-width="1.6" stroke-dasharray="2 5"/></g>';
+    var leg = '<span style="color:#d9b15e">▬ ' + T.ema + ' ' + (DATI.ema || 12) + '</span>' + (can ? ' &nbsp; <span style="color:#7fa6e8">▬ ' + T.linea[can.verso] + ' ' + String(can.linea) + '</span> &nbsp; <span style="color:#7fa6e8">┅ ' + T.bordo[can.verso] + ' ' + String(can.bordo) + '</span>' : toc ? ' &nbsp; <span style="color:#7fa6e8">┈ ' + T.tocco[toc.verso] + ' ' + String(toc.linea) + '</span>' : '');
     var vis = regoleInVista(), com = g.commenti.filter(function (x) { return vis || !x.regola; }).map(function (x) {
       return '<div style="padding:6px 0;border-top:1px solid var(--line)"><b style="color:var(--gold)">' + esc(en(x.k)) + '</b><br>' + esc(testo(x.t)) + '</div>'; }).join('');
     return '<div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px">' +
