@@ -1394,7 +1394,16 @@
     // QMDJ_BIL_PIP_FANYIN=false (pip fuori dai conti), QMDJ_BIL_GIRO=true (possibile giro), QMDJ_BIL_FY_PARI=true (niente parita').
     var pipFuori = pipOn && W.QMDJ_BIL_PIP_FANYIN === false && (fanYinTotale(c) || (fyS && !fySup));
     if (pipFuori) voci.push({ k: 'pip macinati', t: 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + '), ma la carta e\' fan yin: il tavolo e\' ribaltato, i pip sono fuori dai conti', dir: null, peso: 0 });
-    else if (pipOn) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + '): si rafforza -> segue', trend, Math.min(W.QMDJ_BIL_PIP_TETTO || 3, Math.max(1, Math.floor(c.pipZF / (W.QMDJ_BIL_PIP_PASSO || 2)))));
+    // S100 (Edu 07/12/2026, col canale disegnato sul giornaliero di USDJPY): "quando il prezzo si avvicina al tetto o e' appena rimbalzato
+    // verso il basso, i 'macinati' di un trend long hanno meno forza di quando invece ... il prezzo va a sbattere contro il supporto del
+    // trend in basso e ricomincia a salire. Qui i macinati ingranando la marcia ed esprimono piu' potenza". c.pipCanale = 'tetto' |
+    // 'supporto' | 'mezzo' (lo scrive qmdj_registro.js, canaleTratto). Numeri di Claude: al tetto la voce perde 1 punto (a zero resta
+    // scritta senza voto), al supporto ne guadagna 1 (anche oltre il tetto dei 3). QMDJ_BIL_PIP_CANALE=false spegne.
+    else if (pipOn) { var pesoPip = Math.min(W.QMDJ_BIL_PIP_TETTO || 3, Math.max(1, Math.floor(c.pipZF / (W.QMDJ_BIL_PIP_PASSO || 2)))), canOn = W.QMDJ_BIL_PIP_CANALE !== false, tCan = '';
+      if (canOn && c.pipCanale === 'tetto') { pesoPip -= 1; tCan = ' · canale: ' + (c.pipCanaleTesto || 'vicino al bordo, meno forza'); }
+      else if (canOn && c.pipCanale === 'supporto') { pesoPip += 1; tCan = ' · canale: ' + (c.pipCanaleTesto || 'riparte dalla linea del trend, piu\' potenza'); }
+      if (pesoPip > 0) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + ')' + tCan + ': si rafforza -> segue', trend, pesoPip);
+      else voci.push({ k: 'pip macinati', t: 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + ')' + tCan + ': non vota', dir: null, peso: 0 }); }
     if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5 && !pipOn) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
     // S84 (01/12/2026, Edu "Ok"): accanto al trend EMA si scrive il TRATTO, cioe' il trend misurato dalla sua nascita (c.trattoTesto, lo
     // scrive qmdj_registro.js dal contatore dei pip). Solo indicazione, senza voto: dove EMA e tratto sono in disaccordo si conta in avanti
