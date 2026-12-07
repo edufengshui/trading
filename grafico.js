@@ -12,6 +12,18 @@
     : { titolo: 'Grafici', sotto: 'Tocca un cross: candele giornaliere, EMA del trend, linee del canale e commenti del giorno.', carica: 'Carico…', manca: 'I dati dei grafici non ci sono ancora (li scrive la raccolta notturna).',
       del: 'dati del', linea: { LONG: 'supporto del trend', SHORT: 'resistenza del trend' }, bordo: { LONG: 'tetto del canale', SHORT: 'fondo del canale' }, ema: 'EMA', oggi: 'oggi', chiudi: 'Chiudi' };
   var CROSS = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD', 'EURJPY', 'EURGBP'];
+  // inglese dei commenti nuovi (trend, canale, Lio, EA); il resto lo traduce i18n.js come nel report
+  var DIZ = [[/^Trend EMA$/, 'EMA trend'], [/^Pip macinati$/, 'Pips ground out'], [/^Canale$/, 'Channel'], [/^Ore segnate$/, 'Marked hours'], [/^Dato del giorno$/, 'Data release today'],
+    [/tratto (LONG|SHORT) dal/g, 'leg $1 since'], [/\(d'accordo\)/g, '(in agreement)'], [/\(IN DISACCORDO\)/g, '(IN DISAGREEMENT)'], [/forza/g, 'strength'],
+    [/supporto del trend/g, 'trend support'], [/resistenza del trend/g, 'trend resistance'], [/tetto del canale/g, 'channel top'], [/fondo del canale/g, 'channel bottom'],
+    [/prezzo al (\d+)% del canale/g, 'price at $1% of the channel'], [/a meta' strada/g, 'midway'],
+    [/vicino al tetto o appena respinto verso il basso/g, 'near the top or just pushed back down'], [/vicino al fondo o appena respinto verso l'alto/g, 'near the bottom or just pushed back up'],
+    [/i pip macinati hanno meno forza/g, 'the ground-out pips carry less strength'], [/i pip macinati ingranano la marcia/g, 'the ground-out pips shift up a gear'],
+    [/ha toccato il supporto del trend e ricomincia a salire/g, 'touched the trend support and is rising again'], [/ha toccato la resistenza del trend e ricomincia a scendere/g, 'touched the trend resistance and is falling again'],
+    [/il software non trova un canale leggibile su questo tratto/g, 'the software finds no readable channel on this leg'],
+    [/, col trend/g, ', with the trend'], [/, contro il trend/g, ', against the trend'], [/\bforte\b/g, 'strong'], [/\bmedia\b/g, 'medium'], [/\bdebole\b/g, 'weak'], [/^fermo$/, 'no trade'], [/^tace/, 'silent'],
+    [/ alle (\d\d:\d\d) GMT/g, ' at $1 GMT'], [/lotto pieno/g, 'full lot'], [/lotto minimo/g, 'minimum lot'], [/non si apre: /g, 'not opened: '], [/nessun trade/g, 'no trade'], [/non segue/g, 'does not follow'], [/\bsegue\b/g, 'follows']];
+  function en(s) { if (!EN) return s; var o = String(s); for (var i = 0; i < DIZ.length; i++) o = o.replace(DIZ[i][0], DIZ[i][1]); return o; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function regoleInVista() { try { return localStorage.getItem('REGOLE_VISTA') !== '0'; } catch (e) { return true; } }
   function box() { return document.getElementById('grafici'); }
@@ -52,7 +64,7 @@
       s = '<clipPath id="gclip"><rect x="' + L + '" y="' + TOP + '" width="' + pw + '" height="' + ph + '"/></clipPath>' + s + '<g clip-path="url(#gclip)">' + seg(lin, false) + seg(bor, true) + '</g>'; }
     var leg = '<span style="color:#d9b15e">▬ ' + T.ema + ' ' + (DATI.ema || 12) + '</span>' + (can ? ' &nbsp; <span style="color:#7fa6e8">▬ ' + T.linea[can.verso] + ' ' + String(can.linea) + '</span> &nbsp; <span style="color:#7fa6e8">┅ ' + T.bordo[can.verso] + ' ' + String(can.bordo) + '</span>' : '');
     var vis = regoleInVista(), com = g.commenti.filter(function (x) { return vis || !x.regola; }).map(function (x) {
-      return '<div style="padding:6px 0;border-top:1px solid var(--line)"><b style="color:var(--gold)">' + esc(x.k) + '</b><br>' + esc(x.t) + '</div>'; }).join('');
+      return '<div style="padding:6px 0;border-top:1px solid var(--line)"><b style="color:var(--gold)">' + esc(en(x.k)) + '</b><br>' + esc(en(x.t)) + '</div>'; }).join('');
     return '<div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px">' +
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:16px">' + c + '</b><span style="color:' + (g.trend === 'LONG' ? '#56a98c' : '#d8453f') + '">trend ' + g.trend + '</span>' +
       '<span style="color:var(--muted);font-size:12px">' + T.del + ' ' + DATI.data.slice(8, 10) + '/' + DATI.data.slice(5, 7) + '</span><button class="ghost" data-gchiudi="1" style="margin-left:auto;padding:6px 12px">' + T.chiudi + '</button></div>' +

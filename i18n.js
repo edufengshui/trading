@@ -222,7 +222,8 @@
       '<path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/></svg>';
     var box = doc.createElement('div');
     box.id = 'langsw';
-    box.setAttribute('style', 'position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));display:flex;gap:8px;z-index:50');
+    // S100 (Edu 07/12/2026: "Puoi mettere sempre la doppia bandierina ... in alto a destra"): fisse, restano in vista anche scorrendo la pagina
+    box.setAttribute('style', 'position:fixed;background:rgba(14,16,34,.82);padding:4px 6px;border-radius:8px;top:calc(8px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));display:flex;gap:8px;z-index:50');
     [['en', EN, 'English'], ['it', IT, 'Italiano']].forEach(function (b) {
       var btn = doc.createElement('button');
       btn.type = 'button'; btn.title = b[2]; btn.setAttribute('aria-label', b[2]); btn.setAttribute('data-lang', b[0]);
