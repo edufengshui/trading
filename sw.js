@@ -13,6 +13,7 @@ var CORE = [
   './index.html',
   './styles.css',
   './app.js',
+  './qimen_en.js',
   './grafico.js',
   './i18n.js',
   './lunar.js',

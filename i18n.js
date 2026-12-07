@@ -248,7 +248,8 @@
       var t = tr(v); if (t !== v) n.nodeValue = t;
       if (fatto) fatto.set(n, t);
     } else if (n.nodeType === 1) {
-      if (n.id === 'langsw' || n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE') return;
+      // S101: la sezione Grafici si traduce da sola (grafico.js + qimen_en.js): qui non si ripassa sopra all'inglese
+      if (n.id === 'langsw' || n.id === 'grafici' || n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE') return;
       if (n.hasAttribute && n.hasAttribute('title')) { var a = n.getAttribute('title'), b = tr(a); if (b !== a) n.setAttribute('title', b); }
       // la nota lunga del report (storia dei sistemi in pausa): in inglese una nota breve e pulita
       if (n.nodeName === 'DIV' && n.firstChild && n.firstChild.nodeName === 'B' && /^(LEGGO IO|LIO)$/.test(n.firstChild.textContent) &&
