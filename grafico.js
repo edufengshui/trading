@@ -14,14 +14,14 @@
   var CROSS = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD', 'EURJPY', 'EURGBP'];
   // inglese dei commenti nuovi (trend, canale, Lio, EA); il resto lo traduce i18n.js come nel report
   var DIZ = [[/^Trend EMA$/, 'EMA trend'], [/^Pip macinati$/, 'Pips ground out'], [/^Canale$/, 'Channel'], [/^Ore segnate$/, 'Marked hours'], [/^Dato del giorno$/, 'Data release today'],
-    [/tratto (LONG|SHORT) dal/g, 'leg $1 since'], [/\(d'accordo\)/g, '(in agreement)'], [/\(IN DISACCORDO\)/g, '(IN DISAGREEMENT)'], [/forza/g, 'strength'],
+    [/tratto (LONG|SHORT) dal/g, 'leg $1 since'], [/\(d'accordo\)/g, '(in agreement)'], [/\(IN DISACCORDO\)/g, '(IN DISAGREEMENT)'],
     [/supporto del trend/g, 'trend support'], [/resistenza del trend/g, 'trend resistance'], [/tetto del canale/g, 'channel top'], [/fondo del canale/g, 'channel bottom'],
     [/prezzo al (\d+)% del canale/g, 'price at $1% of the channel'], [/a meta' strada/g, 'midway'],
     [/vicino al tetto o appena respinto verso il basso/g, 'near the top or just pushed back down'], [/vicino al fondo o appena respinto verso l'alto/g, 'near the bottom or just pushed back up'],
     [/i pip macinati hanno meno forza/g, 'the ground-out pips carry less strength'], [/i pip macinati ingranano la marcia/g, 'the ground-out pips shift up a gear'],
     [/ha toccato il supporto del trend e ricomincia a salire/g, 'touched the trend support and is rising again'], [/ha toccato la resistenza del trend e ricomincia a scendere/g, 'touched the trend resistance and is falling again'],
     [/il software non trova un canale leggibile su questo tratto/g, 'the software finds no readable channel on this leg'],
-    [/, col trend/g, ', with the trend'], [/, contro il trend/g, ', against the trend'], [/\bforte\b/g, 'strong'], [/\bmedia\b/g, 'medium'], [/\bdebole\b/g, 'weak'], [/^fermo$/, 'no trade'], [/^tace/, 'silent'],
+    [/\bforza\b/g, 'strength'], [/ dal (\d{4}-\d\d-\d\d)/g, ' since $1'], [/\(tratto (LONG|SHORT)\)/g, '(leg $1)'], [/, col trend/g, ', with the trend'], [/, contro il trend/g, ', against the trend'], [/\bforte\b/g, 'strong'], [/\bmedia\b/g, 'medium'], [/\bdebole\b/g, 'weak'], [/^fermo$/, 'no trade'], [/^tace/, 'silent'],
     [/ alle (\d\d:\d\d) GMT/g, ' at $1 GMT'], [/lotto pieno/g, 'full lot'], [/lotto minimo/g, 'minimum lot'], [/non si apre: /g, 'not opened: '], [/nessun trade/g, 'no trade'], [/non segue/g, 'does not follow'], [/\bsegue\b/g, 'follows']];
   function en(s) { if (!EN) return s; var o = String(s); for (var i = 0; i < DIZ.length; i++) o = o.replace(DIZ[i][0], DIZ[i][1]); return o; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
