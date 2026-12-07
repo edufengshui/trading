@@ -46,6 +46,9 @@
     [/\) ma ZF (sostenuto|scoperto|misto|non letto)/g, function (m, z) { return ') but ZF ' + ({ sostenuto: 'supported', scoperto: 'uncovered', misto: 'mixed', 'non letto': 'not read' })[z]; }],
     [/ \(seme (con|non con) lo ZF, palazzo (timely|untimely): caso non detto, da leggere\)/g, function (m, a, b) { return ' (seed ' + (a === 'con' ? 'with' : 'not with') + ' the ZF, palace ' + b + ': case not covered, to be read)'; }],
     [/ora del dato non segnata/g, 'data-release hour not marked'], [/ora del dato (\S+(?: \S+)?) segnata (LONG|SHORT)/g, 'data-release hour $1 marked $2'],
+    // --- posizioni dei trader (posizioni_trader.js)
+    [/\((\d+) posizioni long, (\d+) short\)/g, '($1 long positions, $2 short)'], [/prezzo medio dei long ([\d.]+), degli short ([\d.]+)/g, 'average price of the longs $1, of the shorts $2'],
+    [/la maggioranza dei piccoli trader e' (LONG|SHORT) — fonte Myfxbook, si registra e si conta, non decide niente/g, 'most retail traders are $1 — source Myfxbook, recorded and counted, it decides nothing'],
     // --- pip macinati e canale
     [/lo ZF ha macinato pip sul suo percorso \(/g, 'the ZF has ground out pips along its path ('],
     [/, ma la carta e' fan yin: il tavolo e' ribaltato, i pip sono fuori dai conti/g, ', but the chart is fan yin: the table is turned over, the pips are left out of the count'],

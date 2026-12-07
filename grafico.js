@@ -13,7 +13,7 @@
       del: 'dati del', linea: { LONG: 'supporto del trend', SHORT: 'resistenza del trend' }, bordo: { LONG: 'tetto del canale', SHORT: 'fondo del canale' }, ema: 'EMA', oggi: 'oggi', chiudi: 'Chiudi', tocco: { LONG: 'supporto del trend, il prezzo lo sta toccando', SHORT: 'resistenza del trend, il prezzo la sta toccando' } };
   var CROSS = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD', 'EURJPY', 'EURGBP'];
   // inglese dei commenti nuovi (trend, canale, Lio, EA); il resto lo traduce i18n.js come nel report
-  var DIZ = [[/^Trend EMA$/, 'EMA trend'], [/^Pip macinati$/, 'Pips ground out'], [/^Canale$/, 'Channel'], [/^Ore segnate$/, 'Marked hours'], [/^Dato del giorno$/, 'Data release today'],
+  var DIZ = [[/^Trend EMA$/, 'EMA trend'], [/^Pip macinati$/, 'Pips ground out'], [/^Canale$/, 'Channel'], [/^Ore segnate$/, 'Marked hours'], [/^Dato del giorno$/, 'Data release today'], [/^Posizioni dei trader$/, 'Traders\' positions'],
     [/tratto (LONG|SHORT) dal/g, 'leg $1 since'], [/\(d'accordo\)/g, '(in agreement)'], [/\(IN DISACCORDO\)/g, '(IN DISAGREEMENT)'],
     [/supporto del trend/g, 'trend support'], [/resistenza del trend/g, 'trend resistance'], [/tetto del canale/g, 'channel top'], [/fondo del canale/g, 'channel bottom'],
     [/prezzo al (\d+)% del canale/g, 'price at $1% of the channel'], [/a meta' strada/g, 'midway'],
