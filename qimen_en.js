@@ -41,6 +41,7 @@
     [/casella del cross dove Lio sta intorno al 50%/g, 'cross cell where Lio is around 50%'],
     [/Lio debole col sistema D contro/g, 'Lio weak with System D against'], [/Lio media col Semplificato e il qimen contro/g, 'Lio medium with the Simplified method and the qimen against'],
     [/prima ora segnata col verso del trade: /g, 'first marked hour in the trade direction: '], [/nessuna ora segnata: 01 GMT/g, 'no marked hour: 01 GMT'],
+    [/\) e ZF scoperto, ma il qimen va col trend: 01 GMT/g, ') and ZF uncovered, but the qimen goes with the trend: 01 GMT'],
     [/ora segnata contro il trade \(/g, 'hour marked against the trade ('],
     [/\) e ZF scoperto \(seme non con lo ZF, palazzo untimely\): non si apre/g, ') and ZF uncovered (seed not with the ZF, palace untimely): not opened'],
     [/\) ma ZF (sostenuto|scoperto|misto|non letto)/g, function (m, z) { return ') but ZF ' + ({ sostenuto: 'supported', scoperto: 'uncovered', misto: 'mixed', 'non letto': 'not read' })[z]; }],
