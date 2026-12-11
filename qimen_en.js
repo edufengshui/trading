@@ -44,6 +44,7 @@
     [/\) e ZF scoperto, ma il qimen va col trend: 01 GMT/g, ') and ZF uncovered, but the qimen goes with the trend: 01 GMT'],
     [/\) e' debole nel mese e quello di fronte \(/g, ') is weak in the month and the one opposite ('],
     [/\) e' timely: lo ZF non regge il clash/g, ') is timely: the ZF cannot withstand the clash'],
+    [/fu yin: lo stelo dell'ora nel palazzo timely di fronte allo ZF debole/g, 'fu yin: the hour stem in the timely palace opposite the weak ZF'],
     [/il palazzo dello ZF \(/g, 'the ZF palace ('],
     [/il prezzo e' al bordo del canale del trend \(/g, 'the price is at the edge of the trend channel ('],
     [/\): possibile rimbalzo contro il trend/g, '): possible rebound against the trend'],

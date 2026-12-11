@@ -75,6 +75,7 @@
   // Tipo di carta (Edu 28/10/2026): nel fan yin (stelle nel palazzo opposto) e nel fu yin (stelle a casa, tutto fermo:
   // il clash dell'ora rompe la stabilita') l'ora del Commander va CONTRO il trend; nelle altre carte il trend accelera.
   var OPP = { 1: 9, 9: 1, 2: 8, 8: 2, 3: 7, 7: 3, 4: 6, 6: 4 };
+  var BELM = { '子':'acqua','亥':'acqua','寅':'legno','卯':'legno','巳':'fuoco','午':'fuoco','申':'metallo','酉':'metallo','辰':'terra','戌':'terra','丑':'terra','未':'terra' };
   function tipoCarta(c) { var fan = true, fu = true;
     for (var p = 1; p <= 9; p++) { if (p === 5) continue; var h = STARHOME[c.palaces[p].star]; if (h !== OPP[p]) fan = false; if (h !== p) fu = false; }
     return fan ? 'fan yin' : fu ? 'fu yin' : 'normale'; }
@@ -468,6 +469,12 @@
         if (clash(c.mese[1], BR[i])) o.bloccataMese = true; }
       // Edu (dottrina del vuoto) e GBPUSD 13/11/2025 (Jia Wu del Commander su Li tutto vuoto coi vuoti del giorno, 26 contro): con lo ZF vuoto
       // (vuoti del giorno, regola del di pan) le forme che rafforzano lo ZF non agiscono (zfVuotoGiorno).
+      // S102 (Edu 11/12/2026, EURUSD 11/12/2026, fu yin, ZF in Li nel mese Zi, colpo contro il trend nell'ora Wu Chen): "Li e' troppo debole per
+      // sopportare un clash da un palazzo estremamente timely come Kan"; "Il colpo e' avvenuto all'ora Wu Chen quindi Wu stava su Kan e ha
+      // scatenato il crollo del trend. (In una carta fu yin basta vedere dove sta lo stelo dell'ora, non serve vedere anche il ramo)".
+      // fuYinClashaZF: carta fu yin, palazzo dello ZF untimely, lo stelo dell'ora sta nel palazzo di fronte, che ha l'elemento del mese: non segue.
+      if (o && t === 'fu yin' && pc && untimely(c, pc)) { var qFy = palDi(c, stemVisibile(gz));
+        if (qFy && qFy === OPP[pc] && PEL[qFy] === BELM[c.mese[1]]) { o.fuYinClashaZF = true; o.fuYinClashaZFMotivo = gz[0] + ' sta nel palazzo timely di fronte allo ZF debole (fu yin): clasha lo ZF, non segue'; } }
       if (pc && palVuoto(c, pc, vuotiDi(c.giorno))) o.zfVuotoGiorno = true;
       L.push(o); }
     // Edu 02/12/2026 (EURJPY 18/09/2026, Gui Wei 44 con e Jia Shen 51 con dopo il blocco di Geng Chen): "E' solo con Gui Wei e Jia Shen che torna
