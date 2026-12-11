@@ -1404,6 +1404,19 @@
       else if (canOn && c.pipCanale === 'supporto') { pesoPip += 1; tCan = ' · canale: ' + (c.pipCanaleTesto || 'riparte dalla linea del trend, piu\' potenza'); }
       if (pesoPip > 0) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + ')' + tCan + ': si rafforza -> segue', trend, pesoPip);
       else voci.push({ k: 'pip macinati', t: 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + ')' + tCan + ': non vota', dir: null, peso: 0 }); }
+    // S102 (Edu 11/12/2026, EURUSD 11/12/2026, trend SHORT, Lio e qimen SHORT, salito di 50+ pip all'ora Wu Chen): "Li e' troppo debole per
+    // sopportare un clash da un palazzo estremamente timely come Kan. Inoltre il prezzo aveva toccato il supporto del canale discendente ed era
+    // piu' che possibile che fosse rimbalzato verso l'alto. L'interpretazione della carta qimen da parte del software e' sbagliata".
+    // 1) Palazzo dello ZF debole nel mese (morto o intrappolato: controllato dal mese o che controlla il mese) e palazzo di fronte timely
+    //    (stesso elemento del mese): lo ZF non regge il clash -> non segue. Peso 2 (numero di Claude). QMDJ_BIL_OPP_TIMELY=false spegne.
+    // 2) Prezzo al bordo del canale (stato 'tetto': toccato o oltre il 75%): possibile rimbalzo contro il trend -> non segue, peso 1
+    //    (numero di Claude), oltre al punto in meno ai pip macinati. QMDJ_BIL_CAN_BORDO=false spegne.
+    //    Conti da soli sui sei anni (detti a Edu): 1) 49% · 50%; canale al tetto 49% · 49% (canale_conto.js). Pesano insieme agli altri.
+    if (W.QMDJ_BIL_OPP_TIMELY !== false && zf) { var OPt = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 }, meT = BEL[c.mese[1]], qO = OPt[zf];
+      if (qO && tempo(PEL[zf], meT) <= 1 && tempo(PEL[qO], meT) === 4)
+        metti('ZF clashato da un palazzo timely', 'il palazzo dello ZF (' + NOMEP[zf] + ') e\' debole nel mese e quello di fronte (' + NOMEP[qO] + ') e\' timely: lo ZF non regge il clash -> non segue', opp, W.QMDJ_BIL_OPP_TIMELY_PESO || 2); }
+    if (W.QMDJ_BIL_CAN_BORDO !== false && W.QMDJ_BIL_PIP_CANALE !== false && c.pipCanale === 'tetto')
+      metti('canale al bordo', 'il prezzo e\' al bordo del canale del trend (' + (c.pipCanaleTesto || 'vicino al bordo') + '): possibile rimbalzo contro il trend -> non segue', opp, W.QMDJ_BIL_CAN_BORDO_PESO || 1);
     if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5 && !pipOn) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
     // S84 (01/12/2026, Edu "Ok"): accanto al trend EMA si scrive il TRATTO, cioe' il trend misurato dalla sua nascita (c.trattoTesto, lo
     // scrive qmdj_registro.js dal contatore dei pip). Solo indicazione, senza voto: dove EMA e tratto sono in disaccordo si conta in avanti
