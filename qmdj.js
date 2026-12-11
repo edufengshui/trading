@@ -1399,8 +1399,14 @@
     // trend in basso e ricomincia a salire. Qui i macinati ingranando la marcia ed esprimono piu' potenza". c.pipCanale = 'tetto' |
     // 'supporto' | 'mezzo' (lo scrive qmdj_registro.js, canaleTratto). Numeri di Claude: al tetto la voce perde 1 punto (a zero resta
     // scritta senza voto), al supporto ne guadagna 1 (anche oltre il tetto dei 3). QMDJ_BIL_PIP_CANALE=false spegne.
-    else if (pipOn) { var pesoPip = Math.min(W.QMDJ_BIL_PIP_TETTO || 3, Math.max(1, Math.floor(c.pipZF / (W.QMDJ_BIL_PIP_PASSO || 2)))), canOn = W.QMDJ_BIL_PIP_CANALE !== false, tCan = '';
-      if (canOn && c.pipCanale === 'tetto') { pesoPip -= 1; tCan = ' · canale: ' + (c.pipCanaleTesto || 'vicino al bordo, meno forza'); }
+    else if (pipOn) { var bordoPos = false, pesoPip = Math.min(W.QMDJ_BIL_PIP_TETTO || 3, Math.max(1, Math.floor(c.pipZF / (W.QMDJ_BIL_PIP_PASSO || 2)))), canOn = W.QMDJ_BIL_PIP_CANALE !== false, tCan = '';
+      // S102 (Edu 11/12/2026, GBPUSD 11/12/2026, prezzo all'80% del canale SHORT e stato 'supporto': i pip valevano 4 e hanno pareggiato da soli
+      // la carta): "I pip macinati devono valere molto meno avvicinandosi al supporto come e' avvenuto anche qui". Conta la POSIZIONE nel canale
+      // (c.pipCanalePos, 0 = linea del trend, 1 = bordo opposto), prima dello stato: dal 75% in su i pip valgono al massimo 1, dal 90% non
+      // votano (soglie e numeri di Claude). QMDJ_BIL_PIP_POS=false: come prima (un punto in meno al tetto).
+      var posC = (canOn && W.QMDJ_BIL_PIP_POS !== false && typeof c.pipCanalePos === 'number') ? c.pipCanalePos : null;
+      if (posC !== null && posC >= 0.75) { pesoPip = posC >= 0.9 ? 0 : Math.min(pesoPip, 1); bordoPos = true; tCan = ' · canale: ' + (c.pipCanaleTesto || 'vicino al bordo') + ' — vicino al bordo i pip valgono molto meno'; }
+      else if (canOn && c.pipCanale === 'tetto') { pesoPip -= 1; tCan = ' · canale: ' + (c.pipCanaleTesto || 'vicino al bordo, meno forza'); }
       else if (canOn && c.pipCanale === 'supporto') { pesoPip += 1; tCan = ' · canale: ' + (c.pipCanaleTesto || 'riparte dalla linea del trend, piu\' potenza'); }
       if (pesoPip > 0) metti('pip macinati', 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + ')' + tCan + ': si rafforza -> segue', trend, pesoPip);
       else voci.push({ k: 'pip macinati', t: 'lo ZF ha macinato pip sul suo percorso (' + (c.pipTesto || ('forza ' + c.pipZF)) + ')' + tCan + ': non vota', dir: null, peso: 0 }); }
@@ -1415,7 +1421,7 @@
     if (W.QMDJ_BIL_OPP_TIMELY === true && zf) {   /* SPENTA l'11/12: Edu "non hai capito bene", il clash scatta nell'ORA (fuYinClashaZF in qmdj_ore.js) */ var OPt = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 }, meT = BEL[c.mese[1]], qO = OPt[zf];
       if (qO && tempo(PEL[zf], meT) <= 1 && tempo(PEL[qO], meT) === 4)
         metti('ZF clashato da un palazzo timely', 'il palazzo dello ZF (' + NOMEP[zf] + ') e\' debole nel mese e quello di fronte (' + NOMEP[qO] + ') e\' timely: lo ZF non regge il clash -> non segue', opp, W.QMDJ_BIL_OPP_TIMELY_PESO || 2); }
-    if (W.QMDJ_BIL_CAN_BORDO !== false && W.QMDJ_BIL_PIP_CANALE !== false && c.pipCanale === 'tetto')
+    if (W.QMDJ_BIL_CAN_BORDO !== false && W.QMDJ_BIL_PIP_CANALE !== false && (c.pipCanale === 'tetto' || (W.QMDJ_BIL_PIP_POS !== false && typeof c.pipCanalePos === 'number' && c.pipCanalePos >= 0.75)))
       metti('canale al bordo', 'il prezzo e\' al bordo del canale del trend (' + (c.pipCanaleTesto || 'vicino al bordo') + '): possibile rimbalzo contro il trend -> non segue', opp, W.QMDJ_BIL_CAN_BORDO_PESO || 1);
     if (W.QMDJ_BIL_FILA !== false && c.filaTrend >= 5 && !pipOn) metti('fila col trend', 'griglia di partenza: il mercato ha seguito il trend 5 giorni su 5, oggi il trend parte sfavorito -> non segue', opp, W.QMDJ_BIL_FILA_PESO || 2);
     // S84 (01/12/2026, Edu "Ok"): accanto al trend EMA si scrive il TRATTO, cioe' il trend misurato dalla sua nascita (c.trattoTesto, lo
