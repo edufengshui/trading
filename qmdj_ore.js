@@ -475,6 +475,13 @@
       // fuYinClashaZF: carta fu yin, palazzo dello ZF untimely, lo stelo dell'ora sta nel palazzo di fronte, che ha l'elemento del mese: non segue.
       if (o && t === 'fu yin' && pc && untimely(c, pc)) { var qFy = palDi(c, stemVisibile(gz));
         if (qFy && qFy === OPP[pc] && PEL[qFy] === BELM[c.mese[1]]) { o.fuYinClashaZF = true; o.fuYinClashaZFMotivo = gz[0] + ' sta nel palazzo timely di fronte allo ZF debole (fu yin): clasha lo ZF, non segue'; } }
+      // S102 (Edu 11/12/2026, GBPUSD 11/12/2026, trend SHORT, ZF Qian e TY Dui paralleli, DS Ji in Xun, salito 43 pip nell'ora Wu Chen):
+      // "Poiche' ZF e TY sono paralleli usiamo DS e HS. HS Ren controlla il DS in piu' il DS Ji ha il Commander contro e all'ora Wu Chen
+      // scatta l'autoclash". autoCmdControDS: ZF e TY paralleli (stesso palazzo o stesso elemento), il Commander nel palazzo di fronte al DS,
+      // ora di autoclash dello ZF (o.autoZF): il Commander colpisce il giorno, non segue.
+      if (o && o.autoZF && o.autoZFlato === 'stelo' && pc) { var HOMEa = { 1:'Grass', 2:'Rice', 3:'Aggressor', 4:'Assistant', 6:'Heart', 7:'Pillar', 8:'Official', 9:'Hero' }, ptA = null, qDa = palDi(c, stemVisibile(c.giorno));
+        for (var qa = 1; qa <= 9; qa++) if (qa !== 5 && c.palaces[qa].star === HOMEa[pc]) ptA = qa;
+        if (ptA && PEL[ptA] === PEL[pc] && qDa && OPP[pc] === qDa) { o.autoCmdControDS = true; o.autoCmdControDSMotivo = gz + ': autoclash del Commander, che sta di fronte al giorno (ZF e TY paralleli): non segue'; } }
       if (pc && palVuoto(c, pc, vuotiDi(c.giorno))) o.zfVuotoGiorno = true;
       L.push(o); }
     // Edu 02/12/2026 (EURJPY 18/09/2026, Gui Wei 44 con e Jia Shen 51 con dopo il blocco di Geng Chen): "E' solo con Gui Wei e Jia Shen che torna
