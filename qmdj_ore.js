@@ -458,6 +458,13 @@
             // Edu: "(doppia combinazione)" -> conta solo la doppia; la semplice (porta o stella) e' PROVA DI CLAUDE: QMDJ_ORE_BLOCCA_SEMPLICE=true
             o.bloccaZF = o.bloccaZFdoppio || W.QMDJ_ORE_BLOCCA_SEMPLICE === true;
             o.bloccaZFMotivo = stB + BR[i] + ': ' + stB + ' col Commander, ' + BR[i] + ' si combina con ' + soc + ' portato ' + (o.bloccaZFdoppio ? 'dalla porta e dalla stella' : (rPb.indexOf(soc) >= 0 ? 'dalla porta' : 'dalla stella')) + ' dello ZF: lo ZF e\' bloccato, non segue'; } }
+        // S107 (Edu 17/12/2026, GBPUSD 16/12/2026, ZF in Kan con Wu nel cielo e la stella Assistant; Wu Chen 07-09 GMT, 41 pip col trend): "L'ora Wu
+        // Chen attiva moltissimo il palazzo Kan perche' sia Wu che Chen (dentro Assistant) stanno li'". attivaZFstella: lo stelo dell'ora nel cielo
+        // del palazzo dello ZF e il ramo dell'ora portato dalla STELLA di quel palazzo -> lo ZF e' attivato, segue; quell'ora non "drena" lo ZF.
+        // Solo la stella, come dettato (la porta: QMDJ_ORE_ATTIVA_ZF_PORTA=true, prova di Claude, spenta). QMDJ_ORE_ATTIVA_ZF_STELLA=false spegne.
+        { var dZs = c.palaces[pc], rSs = PB[STARHOME[dZs.star]] || '', rPs = W.QMDJ_ORE_ATTIVA_ZF_PORTA === true ? (PB[DOORHOME[dZs.doorName || dZs.door]] || '') : '';
+          if (W.QMDJ_ORE_ATTIVA_ZF_STELLA !== false && (stB === dZs.tiH || stB === dZs.ti2H) && PB[pc].indexOf(BR[i]) < 0 && (rSs.indexOf(BR[i]) >= 0 || rPs.indexOf(BR[i]) >= 0)) { o.attivaZFstella = true;
+            o.attivaZFstellaMotivo = stB + BR[i] + ': ' + stB + ' nel cielo dello ZF e ' + BR[i] + ' dentro la sua stella: lo ZF e\' attivato, segue'; o.drenaZF = false; o.drenaZFdata = false; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       // Edu 02/12/2026 (USDJPY 21/12/2023: "Ji Wei che tecnicamente dovrebbe opporsi a Chou non puo' farlo perche' Chou invernale e' troppo forte";
