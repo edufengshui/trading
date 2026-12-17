@@ -1339,6 +1339,14 @@
       for (k7 = 1; k7 <= 9; k7++) if (k7 !== 5 && (c.palaces[k7].doorName || c.palaces[k7].door) === 'View') vw7 = k7;
       if (!OF7.vuoto && c.giorno[0] === '甲' && PB7[me7] === zf && (me7 === BR7[b07] || me7 === BR7[(b07 + 1) % 12]))
         metti('ZF esce dal vuoto', 'il ramo del mese nel palazzo dello ZF (' + NOMEP[zf] + ') oggi esce dal vuoto: un ramo timely che esce dal vuoto agisce con potenza -> segue', trend);
+      // Edu 17/12/2026 (stessa carta, alla domanda se "ZF sopra Xin" pesa ancora): "Xin sarebbe Wu il cavallo. Wu invece e' Zi, il topo. Ecco perche'
+      // clashano. Ma questo giorno gia' ha un super clash nel bazi fra giorno e anno con la collaborazione del mese. Quindi il clash dentro Kan non fa
+      // altro che eccitare ancora di piu' il Commander. Non cadere di nuovo nella visione miope di chi guarda una singola cosa". Commander Wu (Jia Zi)
+      // sopra Xin (Jia Wu) in un palazzo che ha l'elemento del mese, con lo stesso clash Zi-Wu nel bazi (giorno contro anno, mese col giorno):
+      // il clash eccita il Commander -> la voce "ZF sopra Xin" vota "segue". OF7.xinEccita la spegne.
+      if (!OF7.xinEccita && c.palaces[zf].tiH === '戊' && (c.palaces[zf].diH === '辛' || c.palaces[zf].di2H === '辛') && tempo(PEL[zf], BEL[me7]) === 4 &&
+          ((c.giorno[1] === '子' && c.anno[1] === '午') || (c.giorno[1] === '午' && c.anno[1] === '子')) && me7 === c.giorno[1])
+        for (k7 = 0; k7 < voci.length; k7++) if (voci[k7].k === 'ZF sopra Xin') { voci[k7].dir = trend; voci[k7].t = 'lo ZF (Wu, Jia Zi) in ' + NOMEP[zf] + ' sta sopra Xin (Jia Wu): con lo stesso clash gia\' nel bazi (giorno e mese contro l\'anno) e il palazzo timely, il clash eccita il Commander -> segue'; }
       if (!OF7.viewZF && vw7 === zf) metti('View nello ZF', 'la porta View, Yong Shen del trading, sta nel palazzo dello ZF (' + NOMEP[zf] + ') -> segue', trend);
       if (!OF7.viewKan && vw7 === 1) { metti('View in Kan', 'la porta View in Kan: nel trading significa short', 'SHORT');
         for (k7 = 0; k7 < voci.length; k7++) if (voci[k7].k === 'View su' && voci[k7].peso) { voci[k7].peso = 0; voci[k7].t += ' — ma View sta in Kan (short): non spinge in su'; } }
