@@ -1347,7 +1347,10 @@
       if (!OF7.xinEccita && c.palaces[zf].tiH === '戊' && (c.palaces[zf].diH === '辛' || c.palaces[zf].di2H === '辛') && tempo(PEL[zf], BEL[me7]) === 4 &&
           ((c.giorno[1] === '子' && c.anno[1] === '午') || (c.giorno[1] === '午' && c.anno[1] === '子')) && me7 === c.giorno[1])
         for (k7 = 0; k7 < voci.length; k7++) if (voci[k7].k === 'ZF sopra Xin') { voci[k7].dir = trend; voci[k7].t = 'lo ZF (Wu, Jia Zi) in ' + NOMEP[zf] + ' sta sopra Xin (Jia Wu): con lo stesso clash gia\' nel bazi (giorno e mese contro l\'anno) e il palazzo timely, il clash eccita il Commander -> segue'; }
-      if (!OF7.viewZF && vw7 === zf) metti('View nello ZF', 'la porta View, Yong Shen del trading, sta nel palazzo dello ZF (' + NOMEP[zf] + ') -> segue', trend);
+      // CORREZIONE di Edu (17/12/2026, su USDCHF 17/12): "Mi hai preso troppo alla lettera... View con Commander 'ci sta bene' diversamente da Death. Ma cio'
+      // non significa automaticamente che segue. Fai sempre lo stesso errore di guardare le singole cose". View nel palazzo dello ZF NON e' un voto:
+      // resta scritta come nota (peso 0): non e' un difetto dello ZF, al contrario di Death. QMDJ_BIL_VIEW_ZF_VOTA=true rimette il voto (solo prove).
+      if (!OF7.viewZF && vw7 === zf) metti('View nello ZF', 'la porta View sta nel palazzo dello ZF (' + NOMEP[zf] + '): col Commander ci sta bene (non e\' un difetto come Death), ma da sola non dice che segue', W.QMDJ_BIL_VIEW_ZF_VOTA === true ? trend : null, W.QMDJ_BIL_VIEW_ZF_VOTA === true ? 1 : 0);
       if (!OF7.viewKan && vw7 === 1) { metti('View in Kan', 'la porta View in Kan: nel trading significa short', 'SHORT');
         for (k7 = 0; k7 < voci.length; k7++) if (voci[k7].k === 'View su' && voci[k7].peso) { voci[k7].peso = 0; voci[k7].t += ' — ma View sta in Kan (short): non spinge in su'; } }
       if (!OF7.tyDebole && ty && ty !== zf && CTL[PEL[ty]] === PEL[zf] && tempo(PEL[zf], BEL[me7]) === 4 && tempo(PEL[ty], BEL[me7]) <= 1)

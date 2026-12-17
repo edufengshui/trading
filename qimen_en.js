@@ -155,6 +155,7 @@
     [/ — il TY \((\w+)\) ha un trigono di (acqua|legno|fuoco|metallo) timely: non e' spento, il qi dello ZF arriva/g, function (m, p, e) { return ' — the TY (' + p + ') has a timely ' + ({ acqua: 'water', legno: 'wood', fuoco: 'fire', metallo: 'metal' })[e] + ' trine: it is not spent, the ZF qi gets there'; }],
     [/ — ma Death porta un ramo del trigono ([\w-]+ \S+) del palazzo: smette di essere Death, non pesa/g, ' — but Death carries a branch of the palace trine $1: it stops being Death, no weight'],
     [/ — ma Chen entra nel trigono ([\w-]+ \S+) del palazzo: l'autopenalita' sparisce, non pesa/g, ' — but Chen joins the palace trine $1: the self-penalty disappears, no weight'],
+    [/la porta View sta nel palazzo dello ZF \((\w+)\): col Commander ci sta bene \(non e' un difetto come Death\), ma da sola non dice che segue/g, 'the View door is in the ZF palace ($1): it sits well with the Commander (not a flaw like Death), but alone it does not say it follows'],
     [/la porta View in Kan: nel trading significa short/g, 'View door in Kan: in trading it means short'],
     [/ — ma View sta in Kan \(short\): non spinge in su/g, ' — but View is in Kan (short): it does not push up'],
     [/ — ma il TY e' troppo debole nel mese per controllare uno ZF fortissimo: non pesa/g, ' — but the TY is too weak in the month to control a very strong ZF: no weight'],
