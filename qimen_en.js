@@ -152,6 +152,7 @@
     [/il ramo del mese nel palazzo dello ZF \((\w+)\) oggi esce dal vuoto: un ramo timely che esce dal vuoto agisce con potenza/g, 'the month branch in the ZF palace ($1) leaves the void today: a timely branch leaving the void acts powerfully'],
     [/la porta View, Yong Shen del trading, sta nel palazzo dello ZF \((\w+)\)/g, 'the View door, Yong Shen for trading, is in the ZF palace ($1)'],
     [/lo ZF \(Wu, Jia Zi\) in (\w+) sta sopra Xin \(Jia Wu\): con lo stesso clash gia' nel bazi \(giorno e mese contro l'anno\) e il palazzo timely, il clash eccita il Commander/g, 'the ZF (Wu, Jia Zi) in $1 sits above Xin (Jia Wu): with the same clash already in the bazi (day and month against the year) and a timely palace, the clash excites the Commander'],
+    [/ — il TY \((\w+)\) ha un trigono di (acqua|legno|fuoco|metallo) timely: non e' spento, il qi dello ZF arriva/g, function (m, p, e) { return ' — the TY (' + p + ') has a timely ' + ({ acqua: 'water', legno: 'wood', fuoco: 'fire', metallo: 'metal' })[e] + ' trine: it is not spent, the ZF qi gets there'; }],
     [/la porta View in Kan: nel trading significa short/g, 'View door in Kan: in trading it means short'],
     [/ — ma View sta in Kan \(short\): non spinge in su/g, ' — but View is in Kan (short): it does not push up'],
     [/ — ma il TY e' troppo debole nel mese per controllare uno ZF fortissimo: non pesa/g, ' — but the TY is too weak in the month to control a very strong ZF: no weight'],

@@ -1379,6 +1379,14 @@
     var confDsHs = !!stessi, baseZ = null; for (k = 0; k < voci.length; k++) if (/^arg: base /.test(voci[k].k) && /^ZFTY: /.test(voci[k].t)) { baseZ = voci[k]; break; }
     if (confDsHs && baseZ && W.QMDJ_BIL_DSHS_CONF === true) metti('DsHs conferma', 'DS col ZF e HS col TY: anche il DsHs dice la stessa cosa', baseZ.dir);
     if (!(confDsHs && W.QMDJ_BIL_DSHS_TIENE !== false))
+    // S107 (Edu 17/12/2026, USDCHF 17/12/2026: ZF in Xun timely con Ji = Jia Xu che clasha il palazzo, genera il TY in Li con Wu sopra Ren e la porta
+    // Death; 35 pip contro il trend): "che genera un palazzo spento non e' vero. Su Li c'e' un trigono di acqua (Wu = Zi, Ren = Chen, Death contiene
+    // Shen). Visto che il palazzo Xun e' timely ed e' clashato, genera Li e si ha un mix di acqua, legno e fuoco". Se nel palazzo del TY c'e' un trigono
+    // completo (rami di steli, porta e stella) con l'elemento timely nel mese, il palazzo NON e' spento: la porta Death non toglie il voto "lo ZF genera
+    // il TY". QMDJ_BIL_TRIGONO_VIVO_TY=false spegne. (Death e autopenalita' sul TY continuano a votare "segue": chiesto a Edu.)
+    var triTY7 = null; if (W.QMDJ_BIL_TRIGONO_VIVO_TY !== false && W.QMDJ_BIL_S107 !== false && zf && ty && ty !== zf) { var br7 = rami3(c, ty), H7 = [['申子辰', 'W', 'acqua'], ['亥卯未', 'L', 'legno'], ['寅午戌', 'F', 'fuoco'], ['巳酉丑', 'M', 'metallo']], h7, mE7 = BEL[c.mese[1]];
+      for (h7 = 0; h7 < H7.length; h7++) if (br7[H7[h7][0][0]] && br7[H7[h7][0][1]] && br7[H7[h7][0][2]] && (H7[h7][1] === mE7 || GEN[mE7] === H7[h7][1])) triTY7 = H7[h7][2]; }
+    if (triTY7) { for (k = 0; k < voci.length; k++) if (/^ZFTY: lo ZF genera il TY/.test(voci[k].t) && voci[k].peso) voci[k].t += ' — il TY (' + NOMEP[ty] + ') ha un trigono di ' + triTY7 + ' timely: non e\' spento, il qi dello ZF arriva'; } else
     if (W.QMDJ_BIL_DEATH_GENERA !== false && voci.some(function (v) { return v.k === 'Death TY'; }))
       for (k = 0; k < voci.length; k++) if (/^ZFTY: (il giorno genera l'ora|lo ZF genera il TY)/.test(voci[k].t) && voci[k].peso) { voci[k].peso = 0; voci[k].t += ' — ma il TY ha la porta Death: non pesa'; }
     // ZF sopra Xin (Edu 26/11/2026, "cambia tutto"): uno ZF indebolito non controlla -> i voti che poggiano sul controllo dello ZF sul TY
