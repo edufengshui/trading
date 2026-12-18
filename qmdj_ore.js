@@ -424,7 +424,7 @@
         { var dsV = stemVisibile(c.giorno), ramiG = function (q) { var d = c.palaces[q]; return (PB[q] || '') + (PB[STARHOME[d.star]] || '') + (PB[DOORHOME[d.doorName || d.door]] || ''); };
           for (var qN = 1; qN <= 9; qN++) { if (qN === 5 || qN === pc || CTL[PEL[qN]] !== PEL[pc]) continue; var dN = c.palaces[qN];
             if ([dN.tiH, dN.ti2H, dN.diH, dN.di2H].indexOf(dsV) < 0) continue;
-            if (ramiG(qN).indexOf(BR[i]) >= 0 || [dN.tiH, dN.ti2H, dN.diH, dN.di2H].indexOf(stB) >= 0) { o.attivaNemicoZF = true; o.attivaNemicoZFMotivo = stB + BR[i] + ' attiva ' + qN + ', che col giorno controlla lo ZF: non segue'; }
+            if (ramiG(qN).indexOf(BR[i]) >= 0 || [dN.tiH, dN.ti2H, dN.diH, dN.di2H].indexOf(stB) >= 0) { o.attivaNemicoZF = true; o.attivaNemicoZFpal = qN; o.attivaNemicoZFMotivo = stB + BR[i] + ' attiva ' + qN + ', che col giorno controlla lo ZF: non segue'; }
             for (var qQ2 = 1; qQ2 <= 9; qQ2++) { if (qQ2 === 5 || qQ2 === qN || qQ2 === pc) continue;
               if (GEN[PEL[qN]] === PEL[qQ2] && GEN[PEL[qQ2]] === PEL[pc] && PB[qQ2].indexOf(BR[i]) >= 0) { o.ponteNemicoZF = true; o.ponteNemicoZFMotivo = BR[i] + ' potenzia ' + qQ2 + ', ponte fra ' + qN + ' e lo ZF: segue'; } } } }
         // Edu 02/12/2026 (EURJPY 09/12/2025, trend LONG, 99 con; ZF in Kun, TY Rice in Zhen tutto vuoto coi vuoti del giorno, Geng e Yi sopra Ji):

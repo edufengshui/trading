@@ -182,6 +182,7 @@
     [/View nel palazzo del Tai Sui/g, 'View in the Tai Sui palace'], [/View vuota e fuori stagione/g, 'View empty and out of season'],
     [/: il cross tende a salire/g, ': the cross tends to rise'],
     [/il palazzo che controlla lo ZF ospita il giorno ed e' attivato dalle ore /g, 'the palace that controls the ZF hosts the day and is activated by the hours '],
+    [/, ma e' tutto vuoto: non agisce/g, ', but it is entirely void: it does not act'],
     [/Commander opposto al vincitore: ribaltato/g, 'Commander opposite the winner: overturned'],
     [/fan yin totale \(stelle, steli e porte nel palazzo di fronte\)/g, 'total fan yin (stars, stems and doors in the opposite palace)'],
     [/: il cross balla molto, non dice il verso/g, ': the cross swings a lot, no direction'], [/: il cross balla, non dice il verso/g, ': the cross swings, no direction'],

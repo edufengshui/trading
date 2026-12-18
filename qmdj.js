@@ -1644,8 +1644,13 @@
         // Edu 02/12/2026 (GBPUSD 25/11/2025: "e' questo Gen attivato tre volte ad impedire la vittoria dello ZF"; EURJPY 02/09/2026: "Kun e' attivato
         // ben tre volte"). Voce di giornata: il palazzo che controlla lo ZF ospita lo stelo del giorno (prima attivazione) e almeno due ore lo
         // attivano (attivaNemicoZF di qmdj_ore.js): tre attivazioni, lo ZF non vince -> non segue. QMDJ_BIL_NEMICO3=false la spegne.
-        if (W.QMDJ_BIL_NEMICO3 !== false) { var nN = 0, oreN = []; for (var hN = 1; hN <= 9; hN++) if (OQ[hN] && OQ[hN].attivaNemicoZF) { nN++; oreN.push(OQ[hN].pilastro); }
-          if (nN >= 2) metti('palazzo nemico attivato tre volte', 'il palazzo che controlla lo ZF ospita il giorno ed e\' attivato dalle ore ' + oreN.join(', ') + ' -> non segue', opp, 1); }
+        // S110 (Edu 18/12/2026, EURUSD 18/12/2026: Qian tutto vuoto, le ore Ren Chen e Jia Wu che lo "accendevano" sono andate col trend; "Cabla la
+        // correzione"): il voto non conta quando il palazzo nemico e' TUTTO vuoto coi vuoti del giorno (cio' che e' vuoto non agisce). Il ramo del mese
+        // riempie il vuoto (Edu 24/10). QMDJ_BIL_NEMICO3_VUOTO=false rimette il voto com'era.
+        if (W.QMDJ_BIL_NEMICO3 !== false) { var nN = 0, oreN = [], palN = 0; for (var hN = 1; hN <= 9; hN++) if (OQ[hN] && OQ[hN].attivaNemicoZF) { nN++; oreN.push(OQ[hN].pilastro); palN = OQ[hN].attivaNemicoZFpal || palN; }
+          var vuN = vuotiDi(c.giorno), nemVuoto = W.QMDJ_BIL_NEMICO3_VUOTO !== false && palN && PBR[palN] && PBR[palN].split('').every(function (b) { return vuN.indexOf(b) >= 0; }) && PBR[palN].indexOf(c.mese[1]) < 0;
+          if (nN >= 2 && nemVuoto) voci.push({ k: 'palazzo nemico attivato tre volte', t: 'il palazzo che controlla lo ZF ospita il giorno ed e\' attivato dalle ore ' + oreN.join(', ') + ', ma e\' tutto vuoto: non agisce', dir: null, peso: 0 });
+          else if (nN >= 2) metti('palazzo nemico attivato tre volte', 'il palazzo che controlla lo ZF ospita il giorno ed e\' attivato dalle ore ' + oreN.join(', ') + ' -> non segue', opp, 1); }
         // S98 (Edu 04/12/2026, EURUSD 04/12/2026, ZF in Kun untimely nel mese Hai, salita contro il trend all'ora Ding Wei 13-15 GMT): "Ding Wei
         // e' un autoclash piuttosto forte considerato che Ding sta in Gen e Wei in Kun". L'autoclash dello ZF nelle ore della carta (01-19 GMT,
         // fuori l'ora del seme che ha la sua voce) vota con la stessa regola dell'ora del seme: eccita il piatto piu' pesante nel mese (ZF contro
