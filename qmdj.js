@@ -492,7 +492,10 @@
           CHB = { '子':'午','午':'子','丑':'未','未':'丑','寅':'申','申':'寅','卯':'酉','酉':'卯','辰':'戌','戌':'辰','巳':'亥','亥':'巳' };
       var OPq = { 1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4 };
       var clashI = function (p) { var t = c.palaces[p].tiH, e = c.palaces[p].diH; return CLS[t] === e || (YI[t] && YI[e] && CHB[YI[t]] === YI[e]); };
-      var colpito = function (p) { if (!p || !OPq[p]) return false; var o = c.palaces[OPq[p]];
+      // S110 (Edu 18/12/2026, EURUSD 18/12/2026, Zhi Shi in Qian tutto vuoto: "Se e' vuoto anche il ZS, e' vuoto e basta"): lo Zhi Shi in un palazzo
+      // TUTTO vuoto coi vuoti del giorno (il ramo del mese riempie) non colpisce. QMDJ_COLPITO_ZS_VUOTO=false rimette com'era.
+      var vuZS = vuotiDi(c.giorno), zsVuoto = function (q) { return W.QMDJ_COLPITO_ZS_VUOTO !== false && PBR[q] && PBR[q].split('').every(function (b) { return vuZS.indexOf(b) >= 0; }) && PBR[q].indexOf(c.mese[1]) < 0; };
+      var colpito = function (p) { if (!p || !OPq[p]) return false; var o = c.palaces[OPq[p]]; if (o.zhiShi && zsVuoto(OPq[p]) && mod !== 'soloclash') return false;
         var att = o.zhiShi || (mod === 'zscmd' && o.deity === 'Commander'); if (mod === 'soloclash') return clashI(p); return att && (mod === 'solozs' || clashI(p)); };
       var ka = colpito(r.palGiorno), kb = colpito(r.palOra);
       if (ka && !kb) { r.segue = false; r.motivo += ' · giorno colpito (clash + Zhi Shi opposto): non segue'; }
