@@ -465,6 +465,15 @@
         { var dZs = c.palaces[pc], rSs = PB[STARHOME[dZs.star]] || '', rPs = W.QMDJ_ORE_ATTIVA_ZF_PORTA === true ? (PB[DOORHOME[dZs.doorName || dZs.door]] || '') : '';
           if (W.QMDJ_ORE_ATTIVA_ZF_STELLA !== false && (stB === dZs.tiH || stB === dZs.ti2H) && PB[pc].indexOf(BR[i]) < 0 && (rSs.indexOf(BR[i]) >= 0 || rPs.indexOf(BR[i]) >= 0)) { o.attivaZFstella = true;
             o.attivaZFstellaMotivo = stB + BR[i] + ': ' + stB + ' nel cielo dello ZF e ' + BR[i] + ' dentro la sua stella: lo ZF e\' attivato, segue'; o.drenaZF = false; o.drenaZFdata = false; } }
+        // S111 (Edu 18/12/2026, USDCAD 07/10/2026, trend LONG, 44 col trend; ZF in Kun, TY in Zhen; Geng Wu 11-13 GMT, 42 pip col trend, non segnata;
+        // in Gen, di fronte allo ZF: Ji sopra Geng, stella Hero che contiene Wu): "Geng Wu sta su Gen"; "Geng sta nel di pan ma hero nel Tien Pan
+        // quindi funziona uguale come attivatore dello ZF nel palazzo opposto". attivaZFfronte: lo stelo dell'ora nella TERRA del palazzo di fronte
+        // allo ZF e il ramo dell'ora portato dalla STELLA di quel palazzo (cielo) -> l'ora attiva lo ZF da di fronte, segue.
+        // Aggiunte di Claude, dichiarate: il palazzo di fronte non deve essere tutto vuoto (Edu 18/12: "e' vuoto e basta") e il TY non deve generarlo
+        // (li' l'ora di fronte attacca lo ZF: Edu, EURJPY 18/09/2026). QMDJ_ORE_ATTIVA_ZF_FRONTE=false spegne.
+        if (W.QMDJ_ORE_ATTIVA_ZF_FRONTE !== false && OPP[pc]) { var dFr = c.palaces[OPP[pc]], rFr = PB[STARHOME[dFr.star]] || '';
+          if ((stB === dFr.diH || stB === dFr.di2H) && stB !== dFr.tiH && stB !== dFr.ti2H && rFr.indexOf(BR[i]) >= 0 && !palVuoto(c, OPP[pc], vuotiDi(c.giorno)) && !(pty && pty !== pc && GEN[PEL[pty]] === PEL[OPP[pc]])) {
+            o.attivaZFfronte = true; o.attivaZFfronteMotivo = stB + BR[i] + ': ' + stB + ' nella terra del palazzo di fronte allo ZF e ' + BR[i] + ' dentro la sua stella: attiva lo ZF da di fronte, segue'; } }
         if (inPal(pc) && PB[pc].indexOf(BR[i]) >= 0) o.completoZF = true;   // gia' dottrina del 28/10 ("identica nel suo stesso palazzo"); qui anche con lo stelo nella terra
       }
       // Edu 02/12/2026 (USDJPY 21/12/2023: "Ji Wei che tecnicamente dovrebbe opporsi a Chou non puo' farlo perche' Chou invernale e' troppo forte";
