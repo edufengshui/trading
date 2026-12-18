@@ -470,10 +470,10 @@
       // Edu 02/12/2026 (USDJPY 21/12/2023: "Ji Wei che tecnicamente dovrebbe opporsi a Chou non puo' farlo perche' Chou invernale e' troppo forte";
       // confermato da GBPUSD 09/12/2025: giorno Ren Zi nel mese Zi, l'ora Bing Wu del ponte va contro). Regola generale per tutte le forme:
       // il ramo dell'ora clashato dal ramo del giorno della stagione del mese -> l'ora e' bloccata e non agisce (bloccataStagione).
-      // bloccataMese = PROVA DI CLAUDE (non dettata): il ramo dell'ora clashato dal ramo del mese.
       { var STGo = ['亥子丑', '寅卯辰', '巳午未', '申酉戌'].filter(function (g) { return g.indexOf(c.mese[1]) >= 0; })[0] || '';
         if (clash(c.giorno[1], BR[i]) && STGo.indexOf(c.giorno[1]) >= 0) o.bloccataStagione = true;
-        if (clash(c.mese[1], BR[i])) o.bloccataMese = true; }
+        // S110 (18/12/2026): tolta l'etichetta bloccataMese (prova di Claude mai dettata; non spegneva niente e le ore cosi' etichettate non vanno peggio: ora_commander.js).
+      }
       // Edu (dottrina del vuoto) e GBPUSD 13/11/2025 (Jia Wu del Commander su Li tutto vuoto coi vuoti del giorno, 26 contro): con lo ZF vuoto
       // (vuoti del giorno, regola del di pan) le forme che rafforzano lo ZF non agiscono (zfVuotoGiorno).
       // S102 (Edu 11/12/2026, EURUSD 11/12/2026, fu yin, ZF in Li nel mese Zi, colpo contro il trend nell'ora Wu Chen): "Li e' troppo debole per
