@@ -1267,7 +1267,13 @@
       // segue): estensione mia per simmetria, SPENTA (QMDJ_BIL_ZS_GENERA_ZF=true).
       if (W.QMDJ_BIL_ZS_GENERA !== false) { var zsG = null; for (var kZs = 1; kZs <= 9; kZs++) if (kZs !== 5 && c.palaces[kZs].zhiShi) zsG = kZs;
         if (zsG && zsG !== zf && zsG !== ty) {
-          if (GEN[PEL[zsG]] === PEL[ty]) metti('Zhi Shi genera TY', 'lo Zhi Shi (' + NOMEP[zsG] + ') genera il TY (' + NOMEP[ty] + ') -> non segue', opp);
+          // S111 (Edu 18/12/2026, USDCAD 07/10/2026, Zhi Shi in Kan tutto vuoto): "se e' vuoto non conta per niente se lo ZS e' untimely, conta un
+          // po' se e' timely". Zhi Shi in un palazzo TUTTO vuoto coi vuoti del giorno (il ramo del mese riempie): untimely -> peso 0 (nota);
+          // timely (stesso elemento del mese o generato dal mese) -> peso 0,5 (mia traduzione di "un po'": QMDJ_BIL_ZS_VUOTO_TIMELY_PESO).
+          // QMDJ_BIL_ZS_VUOTO=false rimette il voto pieno.
+          if (GEN[PEL[zsG]] === PEL[ty]) { var vuG = vuotiDi(c.giorno), zsGv = W.QMDJ_BIL_ZS_VUOTO !== false && PBR[zsG] && PBR[zsG].split('').every(function (b) { return vuG.indexOf(b) >= 0; }) && PBR[zsG].indexOf(c.mese[1]) < 0;
+            var zsGt = tempo(PEL[zsG], BEL[c.mese[1]]) >= 3, pZs = !zsGv ? 1 : (zsGt ? (W.QMDJ_BIL_ZS_VUOTO_TIMELY_PESO === undefined ? 0.5 : W.QMDJ_BIL_ZS_VUOTO_TIMELY_PESO) : 0);
+            metti('Zhi Shi genera TY', 'lo Zhi Shi (' + NOMEP[zsG] + ') genera il TY (' + NOMEP[ty] + ') -> non segue' + (!zsGv ? '' : zsGt ? ' — ma lo Zhi Shi e\' in un palazzo vuoto, timely: conta solo un po\'' : ' — ma lo Zhi Shi e\' in un palazzo vuoto e untimely: non conta'), opp, pZs); }
           else if (W.QMDJ_BIL_ZS_GENERA_ZF === true && GEN[PEL[zsG]] === PEL[zf]) metti('Zhi Shi genera ZF', 'lo Zhi Shi (' + NOMEP[zsG] + ') genera lo ZF (' + NOMEP[zf] + ') -> segue', trend); } }
       if (CTL[PEL[zf]] === PEL[ty]) { var f = tyDebole(c, zf, ty);
         for (k = 0; k < f.length; k++) if (f[k] !== 'clash interno') metti('TY: ' + f[k], 'lo ZF controlla il TY e ' + f[k] + ' -> segue', trend); }

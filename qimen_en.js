@@ -160,6 +160,8 @@
     [/ — ma View sta in Kan \(short\): non spinge in su/g, ' — but View is in Kan (short): it does not push up'],
     [/ — ma il TY e' troppo debole nel mese per controllare uno ZF fortissimo: non pesa/g, ' — but the TY is too weak in the month to control a very strong ZF: no weight'],
     [/stelo dell'ora nel cielo dello ZF e ramo dentro la sua stella: lo ZF e' attivato/g, 'hour stem in the heaven of the ZF palace and hour branch inside its star: the ZF is activated'],
+    [/ — ma lo Zhi Shi e' in un palazzo vuoto, timely: conta solo un po'/g, ' — but the Zhi Shi is in an empty palace, timely: it counts only a little'],
+    [/ — ma lo Zhi Shi e' in un palazzo vuoto e untimely: non conta/g, ' — but the Zhi Shi is in an empty and untimely palace: it does not count'],
     [/ora nel palazzo di fronte allo ZF, stelo nella terra e ramo dentro la stella: attiva lo ZF/g, 'hour in the palace opposite the ZF, stem in the earth plate and branch inside the star: it activates the ZF'],
     [/porta Death nel palazzo del TY \((\w+)\): non porta benefici, il TY e' indebolito/g, 'Death door in the TY palace ($1): it brings no benefit, the TY is weakened'],
     [/il TY \((\w+)\) ha la porta Death con la combinazione (\S+): e' legato/g, 'the TY ($1) has the Death door with the combination $2: it is tied up'],
